@@ -32,6 +32,11 @@
   .pulse{animation:pulse 1.6s ease-in-out infinite} @keyframes pulse{50%{opacity:.35}}
   .grid2>*{min-width:0}
   .ex{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0} .ex pre{margin:0} .ex p{margin:6px 2px 2px;font-size:14.5px}
+  .qa{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .qa .q{font-weight:700;padding:8px 14px;background:#f1f5f9}
+  .say{padding:10px 14px 10px 16px;border-left:4px solid var(--pur);background:var(--pur-bg)}
+  .say::before{content:"🎤 Say: ";font-weight:700;color:var(--pur)}
+  .ex>b{display:block;margin:2px 2px 6px}
   @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -43,8 +48,8 @@
   <a href="#this">3. this, call/apply/bind</a>
   <a href="#proto">4. Prototypes</a>
   <a href="#loop">5. Event loop (animated)</a>
-  <a href="#promise">6. Promises &amp; async</a>
-  <a href="#debounce">7. Debounce vs throttle</a>
+  <a href="#promise">6. Promises (deep + answers)</a>
+  <a href="#debounce">7. Debounce / throttle (deep + answers)</a>
   <a href="#events">8. DOM events</a>
   <a href="#types">9. Types, equality, copies</a>
   <b>Polyfills (repo)</b>
@@ -60,7 +65,7 @@
 </nav>
 <main>
 <h1>JS &amp; React fundamentals</h1>
-<p class="sub">Sources: the polyfills file in the <a href="https://github.com/rajatmaheshwari2512/frontend-lld">frontend-lld repo</a>, and your <a href="https://chatgpt.com/share/6b193d11-7fc4-83e8-b810-f76df7537bca">ChatGPT chat</a>. That chat is short: it covers <b>React portals</b> and the <b>setTimeout stale-closure bug</b>, both in sections 12–13. The rest is the standard interview set. The diagrams animate; watch one full loop.</p>
+<p class="sub">Sources: the polyfills file in the <a href="https://github.com/rajatmaheshwari2512/frontend-lld">frontend-lld repo</a>, and your <a href="https://chatgpt.com/share/6b193d11-7fc4-83e8-b810-f76df7537bca">ChatGPT chat</a>. That chat is short: it covers <b>React portals</b> and the <b>setTimeout stale-closure bug</b>, both in sections 12–13. The rest is the standard interview set. The diagrams animate; watch one full loop. <b>Every section ends with 🎤 interview answers: read them out loud until they sound like you.</b></p>
 
 <!-- 1 -->
 <h2 id="scope">1. Scope, hoisting and the TDZ</h2>
@@ -107,6 +112,11 @@ function outer() {
 outer()(); <span class="c">// 'outer'</span></code></pre>
 <p>Lexical scope: <code>inner</code> looks up <code>x</code> where it was <b>written</b>, so it finds <code>'outer'</code> before reaching global. An inner variable hiding an outer one of the same name is called <b>shadowing</b>.</p></div>
 </div>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is hoisting?</div><div class="say">Before any line runs, JavaScript registers every declaration in its scope. Function declarations are hoisted with their body, so I can call them before they appear. <code>var</code> is hoisted and set to <code>undefined</code>. <code>let</code> and <code>const</code> are hoisted too, but stay uninitialised until their line runs. That gap is the temporal dead zone, and reading them there throws a ReferenceError. In practice I use <code>const</code> by default, <code>let</code> when I need to reassign, and never <code>var</code>.</div></div>
+<div class="qa"><div class="q">Q: var vs let vs const?</div><div class="say">Three differences: scope, hoisting and reassignment. <code>var</code> is function-scoped and leaks out of blocks like <code>if</code> and <code>for</code>; <code>let</code> and <code>const</code> are block-scoped. <code>var</code> starts as <code>undefined</code>, while <code>let</code>/<code>const</code> are in the TDZ. <code>const</code> can't be reassigned, but the object it points to can still be changed. The classic <code>var</code> bug is a for-loop with <code>setTimeout</code> printing 3 3 3.</div></div>
+<div class="qa"><div class="q">Q: What is lexical scope / the scope chain?</div><div class="say">Scope is decided by where the code is <b>written</b>, not where it's called. When I read a variable, JS checks the current scope, then the parent, all the way up to global. That's the scope chain, and it's what makes closures possible.</div></div>
 
 <!-- 2 -->
 <h2 id="closure">2. Closures</h2>
@@ -177,6 +187,18 @@ const fastSquare = memoize((n) =&gt; n * n);</code></pre>
 <p>A closure keeps alive everything it references, so a listener you never remove leaks memory. In React, remove it in the effect cleanup.</p></div>
 </div>
 
+<div class="ex"><b>Real-world closure: configure once, reuse everywhere</b><pre><code>function createApiClient(baseUrl, getToken) {
+  return {
+    get: (path) =&gt;
+      fetch(baseUrl + path, { headers: { Authorization: 'Bearer ' + getToken() } }),
+  };
+}
+const api = createApiClient('/api', () =&gt; auth.token);
+api.get('/accounts');   <span class="c">// baseUrl and getToken are remembered, no globals</span></code></pre><p>Every method returned shares the same remembered config. Libraries like axios instances and Redux's <code>connect</code> work this way.</p></div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is a closure? Give a real use.</div><div class="say">A closure is a function together with the variables from the scope where it was created. Even after the outer function returns, the inner function can still use them. I use closures all the time. Debounce and throttle keep their timer in one, memoize keeps its cache in one, and every React event handler closes over the props and state of the render it was created in. It's also how you get private state without classes, like a balance that can only be reached through <code>deposit()</code> and <code>getBalance()</code>.</div></div>
+<div class="qa"><div class="q">Q: Any downsides?</div><div class="say">Two: memory and stale values. A closure keeps its variables alive, so a listener that's never removed can hold large objects in memory; I always remove listeners in cleanup. And a closure sees the values from when it was created, which causes the stale-state bug in React timers and intervals. The fix is the functional updater or a ref.</div></div>
+
 <!-- 3 -->
 <h2 id="this">3. <code>this</code>, and call / apply / bind</h2>
 <figure>
@@ -241,6 +263,11 @@ obj.arrow.call({ name: 'Y' }); <span class="c">// still undefined: an arrow can'
 <p>An object literal doesn't create a scope, so the arrow takes <code>this</code> from the module. Don't write methods that use <code>this</code> as arrows.</p></div>
 </div>
 
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: How is <code>this</code> decided?</div><div class="say"><code>this</code> depends on <b>how a function is called</b>, not where it's defined, except for arrow functions. I check four rules in order. Called with <code>new</code>: the new object. Called with call, apply or bind: the object passed in. Called as <code>obj.method()</code>: <code>obj</code>. A plain call: <code>undefined</code> in strict mode, <code>window</code> otherwise. Arrow functions have no <code>this</code> of their own; they take it from the surrounding scope, and even bind can't change it.</div></div>
+<div class="qa"><div class="q">Q: call vs apply vs bind?</div><div class="say">All three set <code>this</code> explicitly. call and apply run the function immediately: call takes the arguments one by one, apply takes them as an array. bind doesn't run it; it returns a new function with <code>this</code> (and optionally some arguments) fixed. That's handy for callbacks and for partial application.</div></div>
+<div class="qa"><div class="q">Q: Where does <code>this</code> cause bugs in real code?</div><div class="say">When a method is passed as a callback, like <code>setTimeout(obj.save)</code> or an event handler in a React class component, it's called without its object, so <code>this</code> becomes undefined. The fixes are binding it in the constructor, using a class-field arrow function, or wrapping the call in an arrow. With function components and hooks this mostly goes away, which is one reason hooks are simpler.</div></div>
+
 <!-- 4 -->
 <h2 id="proto">4. Prototypes and inheritance</h2>
 <figure>
@@ -293,6 +320,11 @@ o.greet(); <span class="c">// 'hi 1'</span>
 o.greet = () =&gt; 'own';  <span class="c">// shadows the prototype's greet</span></code></pre>
 <p><code>Object.create(proto)</code> makes an object whose prototype is <code>proto</code>. Assigning a property always writes to the object itself, never to the prototype.</p></div>
 </div>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: Explain prototypal inheritance.</div><div class="say">Every object has a hidden link to another object, its prototype. If I read a property that isn't on the object itself, JS follows that link up the chain until it finds the property or reaches <code>null</code>. Methods on a constructor's prototype are shared by every instance, so they exist once in memory. <code>class</code> and <code>extends</code> are syntax over the same mechanism: <code>Dog.prototype</code>'s prototype is <code>Animal.prototype</code>.</div></div>
+<div class="qa"><div class="q">Q: <code>__proto__</code> vs <code>prototype</code>?</div><div class="say"><code>prototype</code> is a property on functions: it's the object that instances created with <code>new</code> will link to. <code>__proto__</code>, or <code>Object.getPrototypeOf</code>, is the actual link on an instance. So <code>new Dog().__proto__ === Dog.prototype</code>.</div></div>
+<div class="qa"><div class="q">Q: Should you add methods to <code>Array.prototype</code>?</div><div class="say">Not in app code. It's global: every array in the app and in every library sees it, and the name can clash with future built-ins. That's why the standard method is <code>flat</code> and not <code>flatten</code>: an old library had already added <code>flatten</code>. Polyfills are the exception, and they first check that the method doesn't already exist.</div></div>
 
 <!-- 5 -->
 <h2 id="loop">5. The event loop (animated)</h2>
@@ -372,6 +404,11 @@ console.log('after');
 <p>There's one thread. While the stack is busy nothing else runs: no clicks, no rendering, no timers. That's why heavy work is split into chunks or moved to a Web Worker.</p></div>
 </div>
 
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: Explain the event loop.</div><div class="say">JavaScript runs on one thread with one call stack. Async work like timers, network calls and events is handled by the browser, and when it's done, its callback is queued. When the stack is empty, the event loop first runs <b>all microtasks</b>: promise callbacks, code after <code>await</code>, and <code>queueMicrotask</code>. Then the browser renders if needed, then the loop takes <b>one macrotask</b>, like a setTimeout callback or a click handler, and repeats. That's why a resolved promise's <code>then</code> runs before a <code>setTimeout</code> of 0.</div></div>
+<div class="qa"><div class="q">Q: Why isn't <code>setTimeout(fn, 0)</code> really 0 ms?</div><div class="say">0 is a minimum, not a guarantee. The callback waits until the stack is empty and all microtasks have run, and browsers raise deeply nested timers to about 4 ms. If the main thread is busy for 200 ms, the timer fires after 200 ms.</div></div>
+<div class="qa"><div class="q">Q: How do you keep the UI responsive with heavy work?</div><div class="say">Any task over about 50 ms blocks clicks and rendering. I split the work into chunks and give control back between them (with <code>setTimeout</code>, or <code>scheduler.yield</code> where it's supported). Pure computation, like parsing a big CSV, goes to a Web Worker. For long lists I virtualize, so less gets rendered in the first place. In React, <code>useTransition</code> marks an update as low priority so typing stays smooth.</div></div>
+
 <!-- 6 -->
 <h2 id="promise">6. Promises &amp; async/await</h2>
 <figure>
@@ -440,6 +477,110 @@ await timeout(fetch('/api'), 5000);</code></pre>
 <p>A real use for <code>Promise.race</code>: whichever settles first wins.</p></div>
 </div>
 
+<h3>Real examples you can talk through</h3>
+<div class="grid2">
+<div class="ex"><b>1. Banking dashboard: required vs optional data</b><pre><code>async function loadDashboard(userId, signal) {
+  const get = (url) =&gt;
+    fetch(url, { signal }).then((r) =&gt; {
+      if (!r.ok) throw new Error(url + ' failed: ' + r.status); <span class="c">// fetch doesn't reject on 4xx/5xx</span>
+      return r.json();
+    });
+
+  const profile = await get('/api/users/' + userId);  <span class="c">// required: no page without it</span>
+
+  const [accounts, offers, alerts] = await Promise.allSettled([
+    get('/api/users/' + userId + '/accounts'),
+    get('/api/offers'),
+    get('/api/alerts'),
+  ]);
+  return {
+    profile,
+    accounts: accounts.status === 'fulfilled' ? accounts.value : null, <span class="c">// show "couldn't load" card</span>
+    offers: offers.status === 'fulfilled' ? offers.value : [],
+    alerts: alerts.status === 'fulfilled' ? alerts.value : [],
+  };
+}</code></pre><p><b>Say:</b> "The profile is required, so I await it on its own and let it fail the page. The widgets are independent, so <code>allSettled</code> means one broken service shows one error card instead of a blank dashboard."</p></div>
+<div class="ex"><b>2. Same flow: callbacks → promises → async/await</b><pre><code><span class="c">// 1. callbacks: nested, and errors handled at every level</span>
+login(user, (err, token) =&gt; {
+  if (err) return show(err);
+  getAccount(token, (err, acc) =&gt; {
+    if (err) return show(err);
+    getTxns(acc.id, (err, txns) =&gt; (err ? show(err) : render(txns)));
+  });
+});
+
+<span class="c">// 2. promises: flat chain, one catch</span>
+login(user).then(getAccount).then((acc) =&gt; getTxns(acc.id)).then(render).catch(show);
+
+<span class="c">// 3. async/await: reads like synchronous code</span>
+try {
+  const token = await login(user);
+  const acc = await getAccount(token);
+  render(await getTxns(acc.id));
+} catch (e) { show(e); }</code></pre><p><b>Say:</b> "Promises flattened the nesting and gave one error path. async/await is the same promises written top to bottom, with try/catch."</p></div>
+<div class="ex"><b>3. Search results arriving out of order</b><pre><code>let latest = 0;
+async function onSearch(q) {
+  const id = ++latest;
+  const data = await api.search(q);
+  if (id !== latest) return;   <span class="c">// an older response arrived late: ignore it</span>
+  render(data);
+}</code></pre><p><b>Say:</b> "If 're' comes back after 'react', it would overwrite the right results. I either abort the old request with AbortController, or tag each request and drop anything that isn't the latest."</p></div>
+<div class="ex"><b>4. Upload 100 files, at most 3 at a time</b><pre><code>async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function lane() {
+    while (next &lt; items.length) {
+      const i = next++;            <span class="c">// safe: single thread, no await between read and ++</span>
+      results[i] = await worker(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+  return results;
+}
+await mapLimit(files, 3, uploadFile);</code></pre><p><b>Say:</b> "<code>Promise.all</code> on 100 uploads would fire them all at once and hit rate limits. I start 3 lanes that each take the next file until none are left. Results are stored by index, so order is kept." A common senior question.</p></div>
+</div>
+<div class="ex"><b>5. Senior ask: build a Promise from scratch (tested)</b><pre><code>class MyPromise {
+  #state = 'pending'; #value; #handlers = [];
+
+  constructor(executor) {
+    let called = false;                                   <span class="c">// resolve/reject only count once</span>
+    const once = (fn) =&gt; (x) =&gt; { if (!called) { called = true; fn(x); } };
+    const resolve = once((v) =&gt; this.#resolve(v));
+    const reject = once((e) =&gt; this.#settle('rejected', e));
+    try { executor(resolve, reject); } catch (e) { reject(e); } <span class="c">// a throw in the executor = reject</span>
+  }
+  #resolve(v) {                                           <span class="c">// resolving with a promise adopts its result</span>
+    if (v &amp;&amp; typeof v.then === 'function') v.then((x) =&gt; this.#resolve(x), (e) =&gt; this.#settle('rejected', e));
+    else this.#settle('fulfilled', v);
+  }
+  #settle(state, value) {
+    this.#state = state; this.#value = value;
+    this.#handlers.forEach((h) =&gt; h());                   <span class="c">// run the thens registered while pending</span>
+  }
+  then(onOk, onErr) {
+    return new MyPromise((resolve, reject) =&gt; {           <span class="c">// then always returns a NEW promise</span>
+      const run = () =&gt; queueMicrotask(() =&gt; {            <span class="c">// callbacks are always async (microtask)</span>
+        const ok = this.#state === 'fulfilled';
+        const cb = ok ? onOk : onErr;
+        if (typeof cb !== 'function') return (ok ? resolve : reject)(this.#value); <span class="c">// pass through</span>
+        try { resolve(cb(this.#value)); } catch (e) { reject(e); }               <span class="c">// return → next then</span>
+      });
+      this.#state === 'pending' ? this.#handlers.push(run) : run();
+    });
+  }
+  catch(onErr) { return this.then(undefined, onErr); }
+  finally(fn) { return this.then((v) =&gt; { fn(); return v; }, (e) =&gt; { fn(); throw e; }); }
+}</code></pre><p><b>The 5 points to say while writing it:</b> (1) it settles only once, (2) a throw in the executor rejects it, (3) <code>then</code> returns a new promise, which is what makes chaining work, (4) callbacks always run as microtasks, even if it's already settled, (5) a missing handler passes the value or error through to the next <code>then</code>, which is why one <code>catch</code> at the end catches everything.</p></div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is a Promise?</div><div class="say">A Promise is an object for a value that will be available later, the result of an async operation. It's pending, fulfilled or rejected, and once it settles it never changes. Instead of passing callbacks into a function, the function returns a promise and I attach handlers with <code>then</code>/<code>catch</code>. That gives me chaining and a single error path. The <code>then</code> callbacks run as microtasks: right after the current code, before any timers.</div></div>
+<div class="qa"><div class="q">Q: Why promises over callbacks?</div><div class="say">Three reasons. No nesting: chains stay flat. Errors travel down the chain to one <code>catch</code>, like try/catch. And they compose: <code>Promise.all</code>, <code>race</code> and async/await are all built on them. There's also trust: a library might call your callback twice or never, but a promise settles exactly once.</div></div>
+<div class="qa"><div class="q">Q: all vs allSettled vs race vs any: a real use for each?</div><div class="say"><b>all</b> when everything is required, like loading the user and their permissions before showing a page; if one fails the page can't work, so fail fast. <b>allSettled</b> when the parts are independent, like dashboard widgets, so one failure doesn't blank the page. <b>race</b> for timeouts: race the fetch against a timer. <b>any</b> for redundancy: try a primary and a backup server and take the first that succeeds.</div></div>
+<div class="qa"><div class="q">Q: Is async/await different from promises?</div><div class="say">No, it's syntax on top of promises. An async function always returns a promise. <code>await</code> pauses only that function, and the rest of it continues as a microtask; the main thread isn't blocked. I prefer it for readability, but I watch for accidentally running independent calls one after another: two awaits in a row are sequential, so for independent requests I use <code>Promise.all</code>.</div></div>
+<div class="qa"><div class="q">Q: How do you cancel a promise?</div><div class="say">You can't cancel a promise itself; it's just a container for a result. What I cancel is the work behind it. For fetch I pass an AbortController signal and call <code>abort()</code>, which rejects with an AbortError that I ignore. In React I do this in the effect cleanup, so a new search or leaving the page aborts the old request and it can't overwrite newer state.</div></div>
+<div class="qa"><div class="q">Q: Does fetch reject on a 404 or 500?</div><div class="say">No. fetch only rejects on a network failure or an abort. A 404 or 500 still resolves, with <code>response.ok</code> false, so I always check <code>ok</code> and throw myself, usually in a small wrapper so every call gets it.</div></div>
+<div class="qa"><div class="q">Q: What happens to an unhandled rejection?</div><div class="say">The browser fires an <code>unhandledrejection</code> event and logs an error; in Node it can crash the process. I end every chain with <code>catch</code> or wrap awaits in try/catch, and in production I add a global <code>unhandledrejection</code> listener that reports to our error tracking, like Sentry.</div></div>
+<div class="qa"><div class="q">Q: How do you work out an output-order question?</div><div class="say">I walk through it out loud in three passes. First all synchronous code, including the body of <code>new Promise</code> and an async function up to its first await. Then the microtasks: <code>then</code> callbacks and code after await, including any new ones queued along the way. Then one macrotask, like setTimeout, and repeat.</div></div>
+
 <!-- 7 -->
 <h2 id="debounce">7. Debounce vs throttle (animated)</h2>
 <figure>
@@ -491,6 +632,110 @@ window.addEventListener('scroll', onScroll);
 </div>
 <div class="card key"><b>One-liner to say:</b> use debounce when only the final value matters (search box, autosave, end of a resize). Use throttle when you need regular updates during the activity (scroll position, drag, mousemove, analytics).</div>
 
+<div class="card key"><b>Analogy to open with:</b> <b>debounce</b> is a lift door: it waits until people stop walking in, then closes once. <b>Throttle</b> is a metro: it leaves every 5 minutes, no matter how many people arrive.</div>
+<table><tr><th>Real scenario</th><th>Use</th><th>Why (say this)</th></tr>
+<tr><td>Search box calling an API</td><td>Debounce 300 ms (trailing)</td><td>Only the final text matters. 1 request instead of one per key.</td></tr>
+<tr><td>Autosave a long form draft</td><td>Debounce + <code>maxWait</code> 5 s</td><td>Save when they pause, but at least every 5 s even if they never stop typing.</td></tr>
+<tr><td>"Pay" / "Submit" button</td><td>Debounce <b>leading</b> + disable button</td><td>The first click goes through instantly; a double-click is ignored. The backend still needs an idempotency key.</td></tr>
+<tr><td>Window resize → recalc chart</td><td>Debounce 150 ms</td><td>The layout is only needed once resizing stops.</td></tr>
+<tr><td>Scroll position / sticky header / progress bar</td><td>Throttle with <code>requestAnimationFrame</code></td><td>Update at most once per frame (~16 ms), matched to the screen.</td></tr>
+<tr><td>Infinite scroll</td><td>IntersectionObserver (or throttle 200 ms)</td><td>The browser says when the bottom is visible, so no scroll listener is needed.</td></tr>
+<tr><td>Analytics for mousemove / drag</td><td>Throttle 100–500 ms</td><td>Regular samples while it's happening, not thousands of events.</td></tr></table>
+<h3>Production versions (tested)</h3>
+<div class="grid2">
+<div class="ex"><b>Debounce with leading/trailing, cancel and flush</b><pre><code>function debounce(fn, wait, { leading = false, trailing = true } = {}) {
+  let timer = null, pendingArgs = null, pendingThis;
+
+  function debounced(...args) {
+    if (!timer &amp;&amp; leading) fn.apply(this, args);      <span class="c">// first call of a burst</span>
+    else { pendingArgs = args; pendingThis = this; }  <span class="c">// remember only the latest</span>
+    clearTimeout(timer);                              <span class="c">// every call restarts the wait</span>
+    timer = setTimeout(() =&gt; {
+      timer = null;
+      if (trailing &amp;&amp; pendingArgs) fn.apply(pendingThis, pendingArgs);
+      pendingArgs = null;
+    }, wait);
+  }
+  debounced.cancel = () =&gt; { clearTimeout(timer); timer = null; pendingArgs = null; };
+  debounced.flush = () =&gt; {                           <span class="c">// run the pending call now</span>
+    if (!timer || !pendingArgs) return;
+    const args = pendingArgs, ctx = pendingThis;
+    debounced.cancel();
+    fn.apply(ctx, args);
+  };
+  return debounced;
+}</code></pre><p><b>Say:</b> "A closure holds the timer. Each call clears it and starts again, so only the last call survives. I use <code>function</code> and <code>apply(this, args)</code> so it works as a method. <code>cancel</code> is for unmount; <code>flush</code> is for 'save now' before the user navigates away."</p></div>
+<div class="ex"><b>Throttle that doesn't lose the last call</b><pre><code>function throttle(fn, wait) {
+  let last = 0, timer = null, pendingArgs, pendingThis;
+  return function throttled(...args) {
+    const remaining = wait - (Date.now() - last);
+    if (remaining &lt;= 0) {                 <span class="c">// window is over: run now</span>
+      clearTimeout(timer); timer = null;
+      last = Date.now();
+      fn.apply(this, args);
+    } else {                              <span class="c">// inside the window: keep the latest call</span>
+      pendingArgs = args; pendingThis = this;
+      if (!timer) timer = setTimeout(() =&gt; {
+        last = Date.now(); timer = null;
+        fn.apply(pendingThis, pendingArgs);  <span class="c">// trailing call with the final values</span>
+      }, remaining);
+    }
+  };
+}</code></pre><p><b>Say:</b> "The simple flag version drops the last event, so a scroll could end at the wrong position. This one remembers the latest call and runs it when the window ends, so the final state is always applied."</p></div>
+<div class="ex"><b>Throttle per animation frame</b><pre><code>function rafThrottle(fn) {
+  let queued = false, lastArgs;
+  return function (...args) {
+    lastArgs = args;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() =&gt; { queued = false; fn.apply(this, lastArgs); });
+  };
+}
+window.addEventListener('scroll', rafThrottle(updateProgressBar), { passive: true });</code></pre><p>For anything visual, run at most once per frame. A fixed 100 ms throttle can be janky or wasteful depending on the screen.</p></div>
+<div class="ex"><b>React: the bug interviewers look for</b><pre><code>function Search() {
+  const [q, setQ] = useState('');
+  const debounced = debounce(search, 300); <span class="c">// ❌ new debounce EVERY render → nothing is debounced</span>
+  ...
+}
+
+<span class="c">// ✅ fix 1: debounce the VALUE (simplest, most common)</span>
+function useDebouncedValue(value, delay = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setV(value), delay);
+    return () =&gt; clearTimeout(t);          <span class="c">// each keystroke cancels the previous timer</span>
+  }, [value, delay]);
+  return v;
+}
+const debouncedQ = useDebouncedValue(q);
+useEffect(() =&gt; { if (debouncedQ) search(debouncedQ); }, [debouncedQ]);
+
+<span class="c">// ✅ fix 2: one stable debounced function</span>
+const searchRef = useRef(search);
+searchRef.current = search;                 <span class="c">// always call the latest (no stale closure)</span>
+const debouncedSearch = useMemo(() =&gt; debounce((x) =&gt; searchRef.current(x), 300), []);
+useEffect(() =&gt; () =&gt; debouncedSearch.cancel(), [debouncedSearch]); <span class="c">// cancel on unmount</span></code></pre><p><b>Say:</b> "Each render creates a new debounced function with its own timer, so each keystroke still fires. Create it once with useMemo or useRef, keep the latest callback in a ref, and cancel on unmount. Or just debounce the value."</p></div>
+</div>
+<div class="ex"><b>How to test it (Jest fake timers)</b><pre><code>jest.useFakeTimers();
+test('debounce calls once with the last args', () =&gt; {
+  const fn = jest.fn();
+  const d = debounce(fn, 300);
+  d('a'); d('ab'); d('abc');
+  jest.advanceTimersByTime(299);
+  expect(fn).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(1);
+  expect(fn).toHaveBeenCalledTimes(1);
+  expect(fn).toHaveBeenCalledWith('abc');
+});</code></pre><p>Fake timers make time deterministic: no real waiting, and no flaky tests.</p></div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: Explain debounce vs throttle.</div><div class="say">Both limit how often a function runs during a burst of events. <b>Debounce</b> waits until the events stop: every new event restarts a timer, and the function runs once, N ms after the last event. <b>Throttle</b> runs it at most once every N ms while events keep coming. For a search box I debounce, because only the final text matters. For scroll position or infinite scroll I throttle, because I need steady updates while the user scrolls.</div></div>
+<div class="qa"><div class="q">Q: Walk me through your implementation.</div><div class="say">It's a closure: the returned function keeps a timer variable across calls. On each call I clear the previous timer and start a new one, so only the last call survives. I return a regular <code>function</code>, not an arrow, and call <code>fn.apply(this, args)</code>, so the original <code>this</code> and arguments reach the real function. That matters when it's used as an object method or an event handler.</div></div>
+<div class="qa"><div class="q">Q: Leading vs trailing?</div><div class="say">Trailing runs at the end of the burst, which is right for search. Leading runs on the first event and ignores the rest of the burst, which is right for a submit button: the first click goes through instantly and a double-click is ignored. Lodash supports both, plus <code>maxWait</code>, which caps how long debounce can delay. That's useful for autosave, so someone typing non-stop still gets saved every few seconds.</div></div>
+<div class="qa"><div class="q">Q: Is debounce enough to stop a double payment?</div><div class="say">No. It's a UX guard, not a guarantee. I'd also disable the button while the request is in flight and show a spinner. On the backend I'd send an idempotency key, so a retried or duplicated request doesn't charge twice. A slow network or a second tab can get around a debounce.</div></div>
+<div class="qa"><div class="q">Q: Any gotcha with debounce in React?</div><div class="say">Yes. If you call <code>debounce()</code> directly in the component body, every render creates a new debounced function with its own timer, so nothing is actually debounced. I create it once with <code>useMemo</code> or <code>useRef</code>, keep the latest callback in a ref to avoid stale values, and cancel it on unmount. Often the simpler answer is a <code>useDebouncedValue</code> hook plus an effect that fetches when the debounced value changes.</div></div>
+<div class="qa"><div class="q">Q: Infinite scroll: would you throttle the scroll event?</div><div class="say">That works, but today I'd use an IntersectionObserver on an empty element at the bottom of the list. The browser tells me when it becomes visible, so there's no scroll listener and no layout reads on every scroll. For visual updates tied to scrolling, like a progress bar, I throttle with <code>requestAnimationFrame</code> so it updates once per frame.</div></div>
+<div class="qa"><div class="q">Q: How would you test it?</div><div class="say">With Jest fake timers. Call the debounced function three times, advance 299 ms and check it wasn't called, then advance 1 ms and check it was called once, with the last arguments. No real waiting, so the test is fast and reliable.</div></div>
+
 <!-- 8 -->
 <h2 id="events">8. DOM events: capture, target, bubble, delegation</h2>
 <figure>
@@ -535,6 +780,11 @@ el.removeEventListener('click', fn); <span class="c">// must be the SAME functio
 <p>Passing an inline arrow to <code>removeEventListener</code> does nothing, because it's a different function.</p></div>
 </div>
 
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is event delegation, and why use it?</div><div class="say">Instead of a listener on every child, I put one listener on a shared parent and use <code>event.target.closest()</code> to find which child was clicked. It works because most events bubble up. The benefits: one listener instead of a thousand for a big table, and it automatically covers rows added later, so I never attach and detach listeners as the list changes. React does the same thing internally: it attaches its listeners at the root.</div></div>
+<div class="qa"><div class="q">Q: stopPropagation vs preventDefault?</div><div class="say"><code>preventDefault</code> stops the browser's default action, like a form submitting, a link navigating or a checkbox toggling, but the event still bubbles. <code>stopPropagation</code> stops the event reaching other elements, but doesn't cancel the default action. Example: in a modal I call stopPropagation on the content, so a click inside doesn't reach the backdrop's close handler.</div></div>
+<div class="qa"><div class="q">Q: When would you use the capture phase?</div><div class="say">Rarely, but it helps when a parent must see an event before children can stop it. For example, a click-outside handler for a dropdown, or analytics that must log every click even if some component calls stopPropagation.</div></div>
+
 <!-- 9 -->
 <h2 id="types">9. Types, equality and copies</h2>
 <div class="grid2">
@@ -569,6 +819,11 @@ state.items.push(x);  setState(state);
 setState({ ...state, items: [...state.items, x] });</code></pre>
 <p>React compares by reference (<code>Object.is</code>), so the same object means "nothing changed".</p></div>
 </div>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: == vs ===?</div><div class="say"><code>===</code> compares value and type with no conversion. <code>==</code> converts types first, which gives surprises like <code>0 == ''</code> being true. I use <code>===</code> everywhere. The one place I accept <code>==</code> is <code>x == null</code>, which checks for both null and undefined at once.</div></div>
+<div class="qa"><div class="q">Q: How do you deep copy an object?</div><div class="say"><code>structuredClone</code> is the modern answer: it handles nested objects, arrays, Dates, Maps, Sets and circular references. <code>JSON.parse(JSON.stringify())</code> is the old trick, but it drops undefined and functions and turns Dates into strings. Spread and <code>Object.assign</code> are shallow, which is usually what I want for React state, as long as I copy every nested level I change.</div></div>
+<div class="qa"><div class="q">Q: Why is 0.1 + 0.2 not 0.3, and why does it matter for a bank?</div><div class="say">Numbers are 64-bit binary floating point, and 0.1 can't be stored exactly, so small errors creep in. For money I never calculate with floats. I keep amounts as integers in the smallest unit, like paise, or use a decimal library, and format only for display with <code>Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })</code>.</div></div>
 
 <!-- 10 -->
 <h2 id="poly">10. The repo's polyfills, and the bugs to mention</h2>
@@ -610,6 +865,19 @@ Array.prototype.myMap = <span class="k">function</span> (fn, thisArg) {
   <span class="k">return</span> out;
 };
 <span class="c">// throttleTrailing: remembers the LAST args and fires them at the end of the window</span></code></pre></details>
+
+<div class="ex"><b>Implement bind (handles <code>new</code> too)</b><pre><code>Function.prototype.myBind = function (ctx, ...preset) {
+  const fn = this;
+  function bound(...later) {
+    <span class="c">// called with new → ignore ctx and use the new object</span>
+    return fn.apply(this instanceof bound ? this : ctx, [...preset, ...later]);
+  }
+  bound.prototype = Object.create(fn.prototype);   <span class="c">// instances still inherit fn's methods</span>
+  return bound;
+};</code></pre><p>Most candidates return an arrow function, which breaks <code>new</code>. Mentioning this edge case is what makes the answer stand out.</p></div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: Asked to write a polyfill: how do you approach it?</div><div class="say">First I state the spec behaviour, including the edge cases: empty input, non-promise values, result order, <code>this</code> binding. Then I write the straightforward version, walk through the edge cases out loud and fix them. For <code>Promise.all</code>: resolve immediately for an empty array, wrap each item in <code>Promise.resolve</code> so plain values work, store results by index to keep order, and reject on the first failure.</div></div>
+<div class="qa"><div class="q">Q: Why is a polyfill guarded with <code>if (!Array.prototype.x)</code>?</div><div class="say">So it only fills the gap in old browsers and never overwrites the faster, spec-correct native version. In real projects I wouldn't hand-write these; core-js with Babel's preset-env adds only the polyfills the target browsers need.</div></div>
 
 <!-- 11 -->
 <h2 id="render">11. React: render cycle &amp; hooks</h2>
@@ -693,6 +961,12 @@ dispatch({ type: 'next' });</code></pre>
   <span class="k">return</span> state;
 }</code></pre>
 
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What happens when you call setState?</div><div class="say">setState doesn't change the value immediately; it schedules an update. React batches the updates from the same event, then re-renders: it calls the component again to get new JSX, compares it with the previous output, and commits only the DOM nodes that changed. After the browser paints, it runs the effects whose dependencies changed, running each one's previous cleanup first. That's why reading state right after setState gives the old value.</div></div>
+<div class="qa"><div class="q">Q: useEffect vs useLayoutEffect?</div><div class="say"><code>useEffect</code> runs after the browser paints, so it doesn't block the screen; it's right for data fetching, subscriptions and logging. <code>useLayoutEffect</code> runs after the DOM changes but before paint. I use it only when I need to measure the DOM and adjust straight away, like positioning a tooltip, so there's no visible flicker.</div></div>
+<div class="qa"><div class="q">Q: How do you fetch data correctly in useEffect?</div><div class="say">Put the id or URL in the dependency array, create an AbortController inside the effect and abort it in the cleanup. Then if the id changes or the component unmounts, the old request can't overwrite the new state. Handle the loading and error states. In a real app I'd prefer React Query or RTK Query, which give caching, de-duplication and retries for free.</div></div>
+<div class="qa"><div class="q">Q: Why the rules of hooks?</div><div class="say">Hooks must be called at the top level, only from components or custom hooks, never inside conditions or loops. React tracks hooks by their call order on every render. If a condition skips one, every hook after it reads the wrong state.</div></div>
+
 <!-- 12 -->
 <h2 id="stale">12. Stale closures with <code>setTimeout</code> <span style="font-size:14px;color:#6b7280">(from your ChatGPT chat)</span></h2>
 <p>The question from the chat: <i>click this button 3 times quickly. What does the counter show after 1 second?</i></p>
@@ -719,6 +993,20 @@ dispatch({ type: 'next' });</code></pre>
 <div class="card good"><b>Why 3:</b> the updater form doesn't read the closure. React passes the latest queued state as <code>prev</code> and applies the updates in order. Rule: <b>if the next state depends on the previous, use <code>set(prev =&gt; …)</code>.</b> For values you only read in a timer or listener, keep them in a <code>useRef</code>.</div>
 </div>
 <p>Follow-ups the chat offered, and what to answer: <b>unmount</b> (clear timeouts in the effect cleanup; React 18 no longer warns, but it's still wasted work); <b>StrictMode</b> (double-invokes renders and effects in dev, which exposes missing cleanup); <b><code>setInterval</code></b> with stale state is the same bug (use the updater, or a ref + <code>useEffect</code>).</p>
+
+<div class="ex"><b>Real fix for intervals: useInterval with a ref</b><pre><code>function useInterval(callback, delay) {
+  const saved = useRef(callback);
+  useEffect(() =&gt; { saved.current = callback; });   <span class="c">// always the latest callback</span>
+  useEffect(() =&gt; {
+    if (delay == null) return;                      <span class="c">// null = paused</span>
+    const id = setInterval(() =&gt; saved.current(), delay);
+    return () =&gt; clearInterval(id);
+  }, [delay]);
+}
+useInterval(() =&gt; setSeconds(seconds + 1), 1000);   <span class="c">// reads fresh state every tick</span></code></pre><p>The interval is created once, but it always calls the newest callback, so there's no stale state and no resetting the interval on every render.</p></div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: Click the button 3 times quickly; what does the counter show after 1 second?</div><div class="say">1. Each click's timeout closes over <code>counter</code> from that render, which is 0, so all three call <code>setCounter(0 + 1)</code>. With the updater form, <code>setCounter(prev =&gt; prev + 1)</code>, React passes in the latest queued value, so it shows 3. My rule: if the next state depends on the previous one, always use the updater.</div></div>
+<div class="qa"><div class="q">Q: setInterval shows stale state; how do you fix it?</div><div class="say">With an empty dependency array, the interval callback sees the first render's state forever. If I'm only updating state, the functional updater fixes it. If I need to read the latest props or state, I keep them in a ref updated on every render and read the ref in the interval. The <code>useInterval</code> hook above does exactly that.</div></div>
 
 <!-- 13 -->
 <h2 id="portal">13. React portals <span style="font-size:14px;color:#6b7280">(from your ChatGPT chat)</span></h2>
@@ -747,6 +1035,11 @@ dispatch({ type: 'next' });</code></pre>
 <li><b>Portals vs iframes:</b> a portal shares the JS context, state and React control; an iframe is a separate, isolated context.</li>
 <li><b>Use for:</b> modals, toasts, dropdowns, tooltips, context menus, fullscreen overlays. <b>Don't use for:</b> normal layout, or anything CSS alone can fix.</li>
 </ul>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is a portal, and when do you use one?</div><div class="say"><code>createPortal</code> renders a component's DOM into a different node, usually directly under <code>body</code>, while it stays in the same place in the React tree. I use it for modals, tooltips, dropdowns and toasts, because otherwise a parent with <code>overflow: hidden</code> or its own stacking context would clip it or trap its z-index. Context, state and events still work as if it were inside the parent.</div></div>
+<div class="qa"><div class="q">Q: What's the event bubbling gotcha?</div><div class="say">Events bubble through the <b>React</b> tree, not the DOM tree. So a click inside a modal rendered through a portal still triggers onClick handlers on its React ancestors, even though in the DOM it lives somewhere else. If a parent closes the modal on click, I call stopPropagation inside the modal content.</div></div>
+<div class="qa"><div class="q">Q: What makes a modal accessible?</div><div class="say"><code>role="dialog"</code> with <code>aria-modal</code> and a label. On open, move focus into the modal and keep Tab inside it. Close on Escape. On close, return focus to the button that opened it. And make the page behind it <code>inert</code> so screen readers don't read it. This is a good place to bring in your accessibility work.</div></div>
 
 <!-- 14 -->
 <h2 id="perf">14. Memo, keys, Context vs Redux</h2>
@@ -784,6 +1077,11 @@ const value = useMemo(() =&gt; ({ user, login }), [user]);
     .addCase(fetchAccounts.fulfilled, (s, a) =&gt; { s.status = <span class="s">'idle'</span>; s.list = a.payload; }),
 });
 <span class="k">export const</span> fetchAccounts = createAsyncThunk(<span class="s">'accounts/fetch'</span>, () =&gt; api.get(<span class="s">'/accounts'</span>));</code></pre>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: How do you find and fix a slow React page?</div><div class="say">Measure first: the React DevTools Profiler shows which components re-render and why, and the Performance tab shows long tasks. Then the fixes, in order. Stop unnecessary re-renders: move state down, split contexts, memoize the context value. Then <code>React.memo</code> with stable props from useCallback/useMemo for expensive children. Virtualize long lists, code-split routes with <code>React.lazy</code>, and debounce expensive input handlers. I don't put useMemo everywhere; it has its own cost.</div></div>
+<div class="qa"><div class="q">Q: Why not use the index as a key?</div><div class="say">Keys tell React which item is which between renders. With index keys, if the list is reordered or filtered or an item is removed, the indexes shift. React then reuses the wrong component instance, and state like an input's text ends up on the wrong row. A stable id from the data fixes it.</div></div>
+<div class="qa"><div class="q">Q: Context or Redux?</div><div class="say">Context passes values down without prop drilling, which is great for things that rarely change: theme, language, the logged-in user. But every consumer re-renders when the value changes. For large, frequently changing shared state I'd use Redux Toolkit or Zustand, where components subscribe to just their slice with selectors. For server data like accounts and transactions I'd use RTK Query or React Query, because that's a caching problem, not a state problem.</div></div>
 
 <!-- 15 -->
 <h2 id="lld">15. LLD machine coding (frontend-lld repo)</h2>
@@ -837,6 +1135,11 @@ const value = useMemo(() =&gt; ({ user, login }), [user]);
   );
 }</code></pre>
 <p><b>Points to say:</b> one effect cleanup handles both the debounce and the race condition. The <code>Map</code> cache avoids repeat calls. Use <code>onMouseDown</code>, not <code>onClick</code>, because it fires before the input's blur closes the list.</p>
+
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: How do you start a machine coding round?</div><div class="say">I spend the first 3–5 minutes on requirements: which features are must-have, whether there's an API or I should mock one, and constraints like keyboard support or mobile. Then I sketch the components and state shape out loud, and build the happy path end to end first, so something works early. After that I add loading, error and empty states, accessibility and edge cases. I explain trade-offs as I go, and if time runs out I say what I'd add next.</div></div>
+<div class="qa"><div class="q">Q: Autocomplete: how do you handle responses that arrive out of order?</div><div class="say">If the user types 're' then 'react', the 're' response might come back last and overwrite the right results. I abort the previous request in the effect cleanup with AbortController. If the API can't be aborted, I tag each request with an id and ignore any response that isn't the latest.</div></div>
+<div class="qa"><div class="q">Q: What would you test in it?</div><div class="say">Typing quickly sends one request after the pause, the results render, arrow keys move the highlight, Enter selects, Escape closes, and an API error shows a message. I'd use React Testing Library with user-event and fake timers, and mock fetch with MSW.</div></div>
 
 <!-- 16 -->
 <h2 id="puzzles">16. Output puzzles: answer, then click</h2>

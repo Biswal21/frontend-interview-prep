@@ -1,0 +1,22 @@
+{
+  "name": "mfe-demo",
+  "private": true,
+  "scripts": {
+    "cart": "webpack serve --config cart/webpack.config.js",
+    "shell": "webpack serve --config shell/webpack.config.js",
+    "build": "webpack --config cart/webpack.config.js && webpack --config shell/webpack.config.js"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "babel-loader": "^10.1.1",
+    "html-webpack-plugin": "^5.6.8",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.2.1"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

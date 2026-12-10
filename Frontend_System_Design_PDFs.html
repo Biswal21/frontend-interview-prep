@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend System Design: the 13 PDFs, summarized</title>
+<style>
+  :root{--blue:#2563eb;--blue-bg:#eff6ff;--org:#ea580c;--org-bg:#fff7ed;--grn:#16a34a;--grn-bg:#f0fdf4;--pur:#7c3aed;--pur-bg:#f5f3ff;--red:#dc2626;--red-bg:#fef2f2;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--page:#f8fafc}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  nav{position:fixed;inset:0 auto 0 0;width:250px;overflow:auto;padding:20px 16px;background:#0f172a;color:#cbd5e1;font-size:14px}
+  nav b{color:#fff;display:block;margin:12px 0 6px}
+  nav a{display:block;color:#cbd5e1;text-decoration:none;padding:3px 8px;border-radius:6px}
+  nav a:hover{background:#1e293b;color:#fff}
+  main{margin-left:250px;padding:32px 48px 80px;max-width:1100px}
+  h1{font-size:30px;margin:0 0 4px} h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:2px solid var(--line)}
+  h3{font-size:18px;margin:22px 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+  .key{border-left:4px solid var(--blue);background:var(--blue-bg)}
+  .read{border-left:4px solid var(--org);background:var(--org-bg)}
+  .good{border-left:4px solid var(--grn);background:var(--grn-bg)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top} th{background:#f1f5f9}
+  code{font-family:Consolas,monospace;font-size:13.5px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:10px;overflow:auto;font-size:13.5px}
+  pre code{background:none;color:inherit;padding:0}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{color:var(--muted);font-size:14px;padding:8px 6px 0}
+  svg{width:100%;height:auto;display:block} svg text{font-family:system-ui,sans-serif}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:middle}
+  .easy{background:var(--grn-bg);color:var(--grn)} .med{background:#fef9c3;color:#a16207} .hard{background:var(--red-bg);color:var(--red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .tile{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit}
+  .tile:hover{border-color:var(--blue)} .tile small{color:var(--muted);display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600}
+  .pdf{display:inline-block;margin-top:6px;font-weight:700;color:var(--org)}
+  .radio li{animation:hl 10s infinite;padding:3px 8px;border-radius:6px}
+  .radio li:nth-child(2){animation-delay:2s}.radio li:nth-child(3){animation-delay:4s}.radio li:nth-child(4){animation-delay:6s}.radio li:nth-child(5){animation-delay:8s}
+  @keyframes hl{0%,18%{background:#fde68a}20%,100%{background:transparent}}
+  .pulse{animation:pulse 1.6s ease-in-out infinite} @keyframes pulse{50%{opacity:.35}}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <b>Start here</b>
+  <a href="#how">How to use this page</a>
+  <a href="#radio">RADIO framework</a>
+  <a href="#blocks">Shared building blocks</a>
+  <b>Easy</b>
+  <a href="#poll">Poll Widget</a>
+  <b>Medium: summary + read PDF</b>
+  <a href="#carousel">Image Carousel</a>
+  <a href="#modal">Modal Dialog</a>
+  <a href="#dropdown">Dropdown Menu</a>
+  <a href="#photo">Photo Sharing (Instagram)</a>
+  <a href="#email">Email Client (Outlook)</a>
+  <a href="#ecom">E-commerce (Amazon)</a>
+  <a href="#travel">Travel Booking (Airbnb)</a>
+  <b>Hard: summary + read PDF</b>
+  <a href="#chat">Chat App (Messenger)</a>
+  <a href="#pinterest">Pinterest</a>
+  <a href="#netflix">Video Streaming (Netflix)</a>
+  <a href="#rte">Rich Text Editor</a>
+  <a href="#gdocs">Google Docs</a>
+  <b>Self-test</b>
+  <a href="#qa">Quick questions</a>
+</nav>
+<main>
+<h1>Frontend System Design: the 13 PDFs</h1>
+<p class="sub">Summaries of the GreatFrontEnd write-ups in <code>Frontend_Prep</code>. Difficulty labels are the PDFs' own. Easy is fully summarized here. Medium and Hard get a summary plus a <b>Read the PDF</b> box saying what to focus on.</p>
+
+<h2 id="how">How to use this page</h2>
+<div class="grid">
+  <a class="tile" href="#poll"><span class="tag easy">Easy</span> <b>Poll Widget</b><small>Embeddable widget, iframe</small></a>
+  <a class="tile" href="#carousel"><span class="tag med">Medium</span> <b>Image Carousel</b><small>Component · read PDF</small></a>
+  <a class="tile" href="#modal"><span class="tag med">Medium</span> <b>Modal Dialog</b><small>Component · read PDF</small></a>
+  <a class="tile" href="#dropdown"><span class="tag med">Medium</span> <b>Dropdown Menu</b><small>Component · read PDF</small></a>
+  <a class="tile" href="#photo"><span class="tag med">Medium</span> <b>Photo Sharing</b><small>Feed + uploads · read PDF</small></a>
+  <a class="tile" href="#email"><span class="tag med">Medium</span> <b>Email Client</b><small>Offline, sync · read PDF</small></a>
+  <a class="tile" href="#ecom"><span class="tag med">Medium</span> <b>E-commerce</b><small>SSR, cart, checkout · read PDF</small></a>
+  <a class="tile" href="#travel"><span class="tag med">Medium</span> <b>Travel Booking</b><small>Search, SEO, i18n · read PDF</small></a>
+  <a class="tile" href="#chat"><span class="tag hard">Hard</span> <b>Chat App</b><small>Real-time, IndexedDB · read PDF</small></a>
+  <a class="tile" href="#pinterest"><span class="tag hard">Hard</span> <b>Pinterest</b><small>Masonry, virtualization · read PDF</small></a>
+  <a class="tile" href="#netflix"><span class="tag hard">Hard</span> <b>Video Streaming</b><small>MSE, adaptive bitrate · read PDF</small></a>
+  <a class="tile" href="#rte"><span class="tag hard">Hard</span> <b>Rich Text Editor</b><small>Editor model (Lexical) · read PDF</small></a>
+  <a class="tile" href="#gdocs"><span class="tag hard">Hard</span> <b>Google Docs</b><small>OT vs CRDT · read PDF</small></a>
+</div>
+<div class="card key"><b>For Crisil tomorrow</b> (banking, React, micro-frontends): read <b>Modal</b>, <b>Dropdown</b> and <b>E-commerce</b> first. Components and form-heavy flows are the closest match to a banking UI. Leave the Hard ones until after the interview unless you have spare time.</div>
+
+<!-- RADIO -->
+<h2 id="radio">The RADIO framework: every PDF uses it</h2>
+<div class="grid2">
+<figure style="margin:0">
+<svg viewBox="0 0 520 300" role="img" aria-label="RADIO framework five steps in a cycle">
+  <defs><marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g font-weight="700" text-anchor="middle" font-size="15">
+  <g><rect x="20" y="40" width="140" height="56" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="90" y="74">Requirements</text><animate attributeName="opacity" values="1;1;.35;.35" keyTimes="0;.19;.2;1" dur="10s" repeatCount="indefinite"/></g>
+  <g><rect x="190" y="40" width="140" height="56" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="260" y="74">Architecture</text><animate attributeName="opacity" values=".35;.35;1;1;.35;.35" keyTimes="0;.2;.21;.39;.4;1" dur="10s" repeatCount="indefinite"/></g>
+  <g><rect x="360" y="40" width="140" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="430" y="74">Data model</text><animate attributeName="opacity" values=".35;.35;1;1;.35;.35" keyTimes="0;.4;.41;.59;.6;1" dur="10s" repeatCount="indefinite"/></g>
+  <g><rect x="360" y="190" width="140" height="56" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="430" y="224">Interface (API)</text><animate attributeName="opacity" values=".35;.35;1;1;.35;.35" keyTimes="0;.6;.61;.79;.8;1" dur="10s" repeatCount="indefinite"/></g>
+  <g><rect x="110" y="190" width="200" height="56" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="210" y="224">Optimizations</text><animate attributeName="opacity" values=".35;.35;1;1" keyTimes="0;.8;.81;1" dur="10s" repeatCount="indefinite"/></g>
+  </g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m0)"><path d="M160,68H188"/><path d="M330,68H358"/><path d="M430,96V188"/><path d="M360,218H312"/></g>
+  <text x="260" y="285" text-anchor="middle" font-size="13" fill="#6b7280">Spend ~5 min, 10 min, 5 min, 10 min, 15 min of a 45-minute round</text>
+</svg></figure>
+<ol class="radio">
+<li><b>Requirements:</b> ask about features, devices, offline, real-time, scale and accessibility. Write the agreed scope down.</li>
+<li><b>Architecture:</b> pick the rendering approach (CSR/SSR), then draw the components (server, controller, client store, UI) and what each one does.</li>
+<li><b>Data model:</b> list each entity, where its data comes from (server or client) and who uses it. Normalize the store.</li>
+<li><b>Interface:</b> the HTTP APIs (method, path, params, response, pagination) and the component props.</li>
+<li><b>Optimizations:</b> performance, network, UX, accessibility, i18n, security, offline. This is where seniority shows, so go deep on 2–3 points.</li>
+</ol>
+</div>
+
+<!-- BUILDING BLOCKS -->
+<h2 id="blocks">Shared building blocks (they come up in almost every PDF)</h2>
+<h3>1. The client architecture most PDFs draw</h3>
+<figure>
+<svg viewBox="0 0 960 200" role="img" aria-label="Server, controller, client store, UI data flow">
+  <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g font-weight="700" text-anchor="middle">
+  <rect x="20" y="60" width="170" height="70" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="105" y="92">Server</text><text x="105" y="114" font-size="12" font-weight="400">HTTP APIs</text>
+  <rect x="270" y="60" width="170" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="355" y="92">Controller</text><text x="355" y="114" font-size="12" font-weight="400">network calls, data flow</text>
+  <rect x="520" y="60" width="170" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="605" y="92">Client store</text><text x="605" y="114" font-size="12" font-weight="400">normalized, shared state</text>
+  <rect x="770" y="60" width="170" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="855" y="92">UI components</text><text x="855" y="114" font-size="12" font-weight="400">render from the store</text></g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m1)"><path id="f1" d="M190,85H268"/><path id="f2" d="M440,85H518"/><path id="f3" d="M690,85H768"/><path id="b1" d="M855,130 C855,180 355,180 355,132"/></g>
+  <text x="605" y="175" text-anchor="middle" font-size="12" fill="#6b7280">user action → controller → server (and optimistic update in the store)</text>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.15;1"><mpath href="#f1"/></animateMotion></circle>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.18;.33;1"><mpath href="#f2"/></animateMotion></circle>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.36;.5;1"><mpath href="#f3"/></animateMotion></circle>
+  <circle r="7" fill="#2563eb"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.6;.9;1"><mpath href="#b1"/></animateMotion></circle>
+</svg>
+<figcaption>Data flows one way, from server to store to UI. User actions loop back through the controller. This is Flux/Redux thinking, and the PDFs draw it this way nearly every time.</figcaption>
+</figure>
+
+<h3>2. Rendering approach</h3>
+<table>
+<tr><th>Approach</th><th>Use when</th><th>Examples in the PDFs</th></tr>
+<tr><td>CSR (client-side rendering)</td><td>Behind login, very interactive, SEO doesn't matter</td><td>Email client, Chat, Rich Text Editor, Google Docs</td></tr>
+<tr><td>SSR + hydration</td><td>Public pages, SEO, fast first load, still interactive</td><td>Instagram, Pinterest, E-commerce, Airbnb, Netflix title pages</td></tr>
+<tr><td>SSR, then CSR for later navigation</td><td>The usual modern default (Next.js, Remix)</td><td>The feed-style apps</td></tr>
+<tr><td>Inside an iframe</td><td>Embedding on third-party sites</td><td>Poll Widget</td></tr>
+</table>
+
+<h3>3. Pagination: cursor vs offset</h3>
+<div class="grid2">
+<div class="card"><b>Offset</b> (<code>?page=3&amp;size=20</code>)<br>Simple, and you can jump to page N. But new items shift the pages, so you get duplicates or misses. Fine for search results and product listings (E-commerce, Airbnb).</div>
+<div class="card good"><b>Cursor</b> (<code>?cursor=abc&amp;size=20</code>)<br>Stable when new items arrive, and fast on large tables. You can't jump to page N. <b>Use it for feeds and infinite scroll</b> (Instagram, Pinterest, Chat).</div>
+</div>
+
+<h3>4. Real-time updates: polling vs long polling vs WebSocket</h3>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Short polling, long polling and websocket message timelines">
+  <g font-size="14" font-weight="700"><text x="20" y="45">Short polling</text><text x="20" y="145">Long polling</text><text x="20" y="245">WebSocket</text></g>
+  <g stroke="#cbd5e1" stroke-width="2"><path d="M170,30H940M170,60H940"/><path d="M170,130H940M170,160H940"/><path d="M170,230H940M170,260H940"/></g>
+  <g font-size="11" fill="#6b7280"><text x="170" y="24">client</text><text x="170" y="76">server</text><text x="170" y="124">client</text><text x="170" y="176">server</text><text x="170" y="224">client</text><text x="170" y="276">server</text></g>
+  <!-- short polling: requests every interval, mostly empty -->
+  <g stroke="#94a3b8" stroke-width="2"><path d="M220,30L240,60M260,60L280,30"/><path d="M360,30L380,60M400,60L420,30"/><path d="M500,30L520,60M540,60L560,30"/><path d="M640,30L660,60M680,60L700,30"/><path d="M780,30L800,60M820,60L840,30"/></g>
+  <circle cx="680" cy="60" r="6" fill="#ea580c" class="pulse"/><text x="600" y="95" font-size="12" fill="#6b7280">most responses are empty; wasted requests; up to one interval of delay</text>
+  <!-- long polling: request held open until data -->
+  <g stroke="#94a3b8" stroke-width="2"><path d="M220,130L240,160"/><path d="M240,160H470" stroke-dasharray="4 4"/><path d="M470,160L490,130"/><path d="M500,130L520,160"/><path d="M520,160H760" stroke-dasharray="4 4"/><path d="M760,160L780,130"/></g>
+  <circle cx="470" cy="160" r="6" fill="#ea580c" class="pulse"/><circle cx="760" cy="160" r="6" fill="#ea580c" class="pulse"/>
+  <text x="530" y="195" font-size="12" fill="#6b7280">the server holds the request until there's data, then the client reconnects</text>
+  <!-- websocket -->
+  <path d="M220,230L240,260" stroke="#94a3b8" stroke-width="2"/><rect x="240" y="232" width="690" height="26" rx="6" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="585" y="250" text-anchor="middle" font-size="12" fill="#166534">one persistent two-way connection: either side sends whenever it wants</text>
+  <circle r="7" fill="#16a34a"><animate attributeName="cx" values="300;880" dur="3s" repeatCount="indefinite"/><animate attributeName="cy" values="258;232" dur="3s" repeatCount="indefinite"/></circle>
+  <circle r="7" fill="#2563eb"><animate attributeName="cx" values="880;300" dur="3.6s" repeatCount="indefinite"/><animate attributeName="cy" values="232;258" dur="3.6s" repeatCount="indefinite"/></circle>
+</svg>
+<figcaption>Chat uses WebSockets, with a fallback to long polling. Server-Sent Events (one-way, server to client) is another option for notifications and feeds.</figcaption>
+</figure>
+
+<h3>5. Optimistic updates</h3>
+<figure>
+<svg viewBox="0 0 960 170" role="img" aria-label="Optimistic update timeline">
+  <g font-size="13"><rect x="20" y="40" width="200" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="120" y="66" text-anchor="middle" font-weight="700">Click "Like"</text><text x="120" y="86" text-anchor="middle">t = 0 ms</text>
+  <rect x="280" y="40" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="380" y="66" text-anchor="middle" font-weight="700">UI shows ♥ 101</text><text x="380" y="86" text-anchor="middle">immediately</text>
+  <rect x="540" y="40" width="190" height="60" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="635" y="66" text-anchor="middle" font-weight="700">POST /like</text><text x="635" y="86" text-anchor="middle">~300 ms</text>
+  <rect x="770" y="15" width="170" height="50" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="855" y="45" text-anchor="middle">200 → keep it</text>
+  <rect x="770" y="80" width="170" height="50" rx="10" fill="#fef2f2" stroke="#dc2626"/><text x="855" y="102" text-anchor="middle">error → roll back</text><text x="855" y="120" text-anchor="middle">+ show an error</text></g>
+  <g stroke="#64748b" stroke-width="2" fill="none"><path id="o1" d="M220,70H278"/><path id="o2" d="M480,70H538"/><path d="M730,70L768,40M730,70L768,105"/></g>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.2;1"><mpath href="#o1"/></animateMotion></circle>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.3;.6;1"><mpath href="#o2"/></animateMotion></circle>
+  <text x="480" y="155" text-anchor="middle" font-size="13" fill="#6b7280">Also track request order: ignore stale responses when a user toggles quickly (Poll Widget, Instagram likes).</text>
+</svg></figure>
+
+<h3>6. Long lists: infinite scroll + virtualization</h3>
+<div class="grid2">
+<div class="card"><b>Infinite scroll:</b> an <code>IntersectionObserver</code> on a sentinel element near the bottom triggers the next page. Show skeletons while loading, and keep the scroll position when the user navigates back.</div>
+<div class="card"><b>Virtualization:</b> render only the rows in or near the viewport, and recycle the DOM nodes. It keeps memory and layout cost flat for feeds of 1,000+ items (Pinterest, Chat, News Feed).</div>
+</div>
+
+<!-- ================= EASY ================= -->
+<h2 id="poll"><span class="tag easy">Easy</span> Poll Widget <span style="font-size:14px;color:#6b7280">(30 min)</span></h2>
+<p><b>Task:</b> design a poll widget that any website (a blog or an article) can embed, so readers can vote. It shows the options, and shows vote counts only after you vote. Backend APIs exist to fetch results, add a vote and remove a vote.</p>
+<h3>Requirements the PDF settles</h3>
+<ul><li>Easy to embed is the top priority, then the voter's experience.</li><li>Multiple choice is allowed. There are at most 6 options, sorted by popularity. The owner creates options in an admin portal, and voters can't add more.</li><li>No login needed, but a user's votes must persist across sessions.</li></ul>
+<h3>Key decision: render in an iframe</h3>
+<figure>
+<svg viewBox="0 0 960 230" role="img" aria-label="Host website embeds iframe served by app server which calls API server">
+  <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <rect x="20" y="20" width="430" height="190" rx="12" fill="#f8fafc" stroke="#475569"/><text x="40" y="46" font-weight="700">Host website (someone's blog)</text>
+  <text x="40" y="72" font-size="12" fill="#6b7280">its CSS and JS can't leak into the widget</text>
+  <rect x="60" y="90" width="350" height="105" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="80" y="112" font-weight="700" fill="#2563eb" font-size="14">&lt;iframe src="polls.com/p/123"&gt;</text>
+  <rect x="80" y="125" width="240" height="18" rx="4" fill="#bfdbfe"><animate attributeName="width" values="20;240;240" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/></rect><text x="330" y="139" font-size="12">React 56%</text>
+  <rect x="80" y="152" width="150" height="18" rx="4" fill="#bfdbfe"><animate attributeName="width" values="20;150;150" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/></rect><text x="240" y="166" font-size="12">Vue 44%</text>
+  <rect x="540" y="35" width="190" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="635" y="66" text-anchor="middle" font-weight="700">App server</text><text x="635" y="88" text-anchor="middle" font-size="12">serves widget HTML/JS (SSR)</text>
+  <rect x="540" y="130" width="190" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="635" y="160" text-anchor="middle" font-weight="700">API server</text><text x="635" y="182" text-anchor="middle" font-size="12">tabulated counts (cached)</text>
+  <rect x="790" y="130" width="150" height="70" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="865" y="160" text-anchor="middle" font-weight="700">Redis</text><text x="865" y="182" text-anchor="middle" font-size="12">vote counts</text>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m2)"><path d="M410,110H538"/><path d="M410,165H538"/><path d="M730,165H788"/></g>
+</svg>
+<figcaption>Facebook's Like button, embedded tweets, YouTube and Disqus all use iframes. The iframe isolates styles and JS both ways and only needs a pasted HTML snippet. The cost is a slightly slower load, and the host can't restyle the internals.</figcaption>
+</figure>
+<table>
+<tr><th>RADIO step</th><th>What the PDF says</th></tr>
+<tr><td>Distribution</td><td>Paste an <code>&lt;iframe&gt;</code> (simplest), or a <code>&lt;script&gt;</code> SDK that injects the iframe (more flexible: theme, size). npm only is a bad idea, because WordPress, Webflow and similar sites can't use it.</td></tr>
+<tr><td>Data model</td><td><code>{ totalVotes, question, lastUpdated, options:[{id,label,count,userVotedForOption}], selectedOptions }</code>. Only <code>selectedOptions</code> is client state.</td></tr>
+<tr><td>APIs</td><td>The embed snippet (iframe src = poll URL); component props (<code>Poll</code>, <code>PollOptionList</code>, <code>PollOptionItem</code> with onVote and onUnvote); server: GET results, POST vote, DELETE vote. All return the updated results.</td></tr>
+<tr><td>Results format</td><td>The server returns <b>tabulated counts</b>, not raw votes. That gives a small payload, results the server can cache in Redis, and no client-side counting.</td></tr>
+<tr><td>Persisting anonymous votes</td><td>A <b>UUID cookie</b> as the user ID. It can be bypassed with another browser; only login prevents that.</td></tr>
+<tr><td>Bars</td><td>Full width = 100% of all votes (Reddit, Twitter). Use an inline <code>style="width:40%"</code>; percentages keep working when the widget resizes.</td></tr>
+<tr><td>UX</td><td>A shimmer skeleton shaped like bars instead of a spinner. Hide results until the user votes (avoids bias). Offer a "See responses" link.</td></tr>
+<tr><td>Performance</td><td>SSR the first load. Use optimistic updates, which are worth it for small polls (under about 500 votes). Ignore stale responses when someone votes and unvotes quickly.</td></tr>
+<tr><td>Accessibility</td><td>Use <code>aria-label</code>/<code>aria-describedby</code> to give the count and % (screen readers can't "see" bar length), and <code>aria-live</code> when results update. Use <code>&lt;button&gt;</code>, or <code>role="radiogroup"</code>/<code>radio</code> for single choice.</td></tr>
+<tr><td>i18n</td><td>A language query parameter on the iframe URL.</td></tr>
+</table>
+<div class="card good"><b>One-line answer:</b> "An iframe served by our app server, SSR'd for the first paint, fed by a cached tabulated-results API. Anonymous voters are identified by a UUID cookie. Votes update optimistically, and options are buttons with ARIA labels that give the count."</div>
+
+<!-- ================= MEDIUM ================= -->
+<h2 id="carousel"><span class="tag med">Medium</span> Image Carousel <span style="font-size:14px;color:#6b7280">(asked at Amazon, Dropbox, Google, Microsoft)</span></h2>
+<div class="grid2">
+<div>
+<ul>
+<li><b>Requirements:</b> a list of images (<code>src</code>, <code>alt</code>), prev/next buttons, page dots, an animated transition, and optional autoplay.</li>
+<li><b>Architecture:</b> Flux-style. The config and state (<code>currentIndex</code>) live in one place, and the image track and controls render from them.</li>
+<li><b>API:</b> <code>images</code>, <code>initialIndex</code>, <code>autoPlayDelay</code>, <code>transitionDuration</code>, <code>onNext</code>/<code>onPrev</code>. Manual navigation resets the autoplay timer.</li>
+<li><b>Layout:</b> all images in a flex row inside <code>overflow:hidden</code>, moved with <code>transform: translateX(-index × 100%)</code>, which animates cheaply on the GPU. Fit images with <code>object-fit: cover/contain</code> and vertically center the buttons.</li>
+<li><b>Performance:</b> lazy-load off-screen images, preload the next and previous ones, and virtualize when there are hundreds.</li>
+<li><b>Accessibility:</b> <code>role="region" aria-label="Image Carousel" tabindex="0"</code>, Left/Right keys, <code>aria-label</code> on the buttons, real <code>alt</code> text, pause autoplay on hover or focus.</li>
+<li><b>Mobile and i18n:</b> swipe gestures (or CSS scroll-snap); flip the arrows for RTL languages.</li>
+</ul></div>
+<figure style="margin:0">
+<svg viewBox="0 0 440 220" role="img" aria-label="Carousel track sliding with translateX">
+  <rect x="120" y="40" width="200" height="130" rx="8" fill="none" stroke="#2563eb" stroke-width="4"/>
+  <text x="220" y="30" text-anchor="middle" font-size="12" fill="#2563eb">viewport (overflow: hidden)</text>
+  <g><g font-weight="700" text-anchor="middle" font-size="18">
+    <rect x="124" y="44" width="192" height="122" fill="#fde68a"/><text x="220" y="112">Image 1</text>
+    <rect x="324" y="44" width="192" height="122" fill="#bbf7d0"/><text x="420" y="112">Image 2</text>
+    <rect x="524" y="44" width="192" height="122" fill="#bfdbfe"/><text x="620" y="112">Image 3</text></g>
+    <animateTransform attributeName="transform" type="translate" values="0;0;-200;-200;-400;-400;0" keyTimes="0;.2;.3;.5;.6;.85;1" dur="7s" repeatCount="indefinite"/></g>
+  <rect x="0" y="40" width="118" height="130" fill="#fff"/><rect x="322" y="40" width="118" height="130" fill="#fff"/>
+  <circle cx="100" cy="105" r="16" fill="#e2e8f0"/><text x="100" y="111" text-anchor="middle">‹</text><circle cx="340" cy="105" r="16" fill="#e2e8f0"/><text x="340" y="111" text-anchor="middle">›</text>
+  <text x="220" y="200" text-anchor="middle" font-size="13">track: translateX(-index × 100%)</text>
+</svg></figure>
+</div>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Image%20Carousel%20_%20Front%20End%20System%20Design%20Question.pdf">Image Carousel PDF</a>. Focus on the <b>Interface definition</b> (the props table) and the <b>Layout implementation</b> sample code. Then skim Performance (lazy loading and preloading).</div>
+
+<h2 id="modal"><span class="tag med">Medium</span> Modal Dialog <span style="font-size:14px;color:#6b7280">(asked at TikTok)</span></h2>
+<div class="grid2">
+<div><ul>
+<li><b>Parts:</b> overlay, header (title + close), body, optional footer. Compound API: <code>&lt;Modal&gt;&lt;Modal.Header/&gt;&lt;Modal.Body/&gt;&lt;Modal.Footer/&gt;&lt;/Modal&gt;</code>.</li>
+<li><b>Props:</b> <code>open</code>, <code>onClose</code>, <code>title</code>, <code>closeOnOverlayClick</code>, <code>maxHeight</code>, plus class and style hooks for theming.</li>
+<li><b>Break out of the DOM tree:</b> render with a <b>portal</b> into <code>document.body</code>. Otherwise a parent's <code>overflow:hidden</code> or a z-index stacking context clips or hides it.</li>
+<li><b>Layout:</b> a fixed overlay with <code>inset:0</code>, centered with flex or grid. Cap the height and make the body scroll.</li>
+<li><b>Scroll lock:</b> set <code>overflow:hidden</code> on body while the modal is open.</li>
+<li><b>Native option:</b> <code>&lt;dialog&gt;.showModal()</code> gives you the top layer, Esc to close, and inert background for free.</li>
+<li><b>Accessibility (the core of the question):</b> <code>role="dialog" aria-modal="true" aria-labelledby</code>. Move focus inside on open, <b>trap Tab</b>, close on Esc, and <b>return focus to the trigger</b> on close.</li>
+<li><b>Animation:</b> fade and scale in, and respect <code>prefers-reduced-motion</code>.</li></ul></div>
+<figure style="margin:0">
+<svg viewBox="0 0 440 260" role="img" aria-label="Focus trap cycling inside modal">
+  <rect x="10" y="10" width="420" height="240" rx="10" fill="#94a3b8" opacity=".5"/><text x="20" y="30" font-size="12">overlay (portal in body, inert page behind)</text>
+  <rect x="70" y="50" width="300" height="180" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+  <text x="90" y="80" font-weight="700">Transfer ₹5,000?</text>
+  <rect id="x" x="330" y="62" width="26" height="26" rx="6" fill="#f1f5f9"/><text x="343" y="80" text-anchor="middle">✕</text>
+  <rect x="90" y="175" width="110" height="34" rx="8" fill="#f1f5f9"/><text x="145" y="197" text-anchor="middle" font-size="13">Cancel</text>
+  <rect x="215" y="175" width="135" height="34" rx="8" fill="#2563eb"/><text x="282" y="197" text-anchor="middle" font-size="13" fill="#fff">Confirm</text>
+  <rect width="0" height="0" fill="none" stroke="#f59e0b" stroke-width="4" rx="8">
+    <animate attributeName="x" values="328;88;213;328" keyTimes="0;.33;.66;1" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="60;173;173;60" keyTimes="0;.33;.66;1" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="width" values="30;114;139;30" keyTimes="0;.33;.66;1" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="height" values="30;38;38;30" keyTimes="0;.33;.66;1" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/></rect>
+  <text x="220" y="140" text-anchor="middle" font-size="13" fill="#6b7280">Tab cycles ✕ → Cancel → Confirm → ✕</text>
+</svg></figure>
+</div>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Modal%20Dialog%20_%20Front%20End%20System%20Design%20Question.pdf">Modal Dialog PDF</a>. Focus on <b>Breaking out of DOM hierarchy</b> (portal vs no portal), <b>Focus management</b>, and the <b>Keyboard interactions</b> and <b>WAI-ARIA</b> tables. These are interview favourites, and they match your accessibility background.</div>
+
+<h2 id="dropdown"><span class="tag med">Medium</span> Dropdown Menu <span style="font-size:14px;color:#6b7280">(asked at Google, ByteDance)</span></h2>
+<div class="grid2">
+<div><ul>
+<li><b>Parts:</b> <code>DropdownMenu</code> (root, coordinates events), <code>.Button</code> (toggles it), <code>.List</code>, <code>.Item</code>. State: <code>open</code>, <code>activeIndex</code>.</li>
+<li><b>Positioning:</b> either <b>relative to the button</b> (absolute inside a relative wrapper: simple, but it gets clipped by overflow) or <b>relative to the page</b> (a portal plus <code>getBoundingClientRect()</code>: never clipped, but needs repositioning on scroll and resize).</li>
+<li><b>Max height</b> with scroll for long lists.</li>
+<li><b>Automatic flip</b> near the edge: if <code>buttonRect.bottom + menuHeight &gt; window.innerHeight</code>, open upwards. Libraries like Floating UI do this.</li>
+<li><b>Mouse:</b> clicking outside closes it, and selecting an item closes it.</li>
+<li><b>Accessibility:</b> the button has <code>aria-haspopup="menu" aria-expanded aria-controls</code>; the list is <code>role="menu"</code> and items are <code>role="menuitem"</code>. Keys: Enter, Space or ↓ opens and focuses the first item; ↑/↓ move; Home/End; Esc closes and <b>returns focus to the button</b>; typing a letter jumps to the matching item.</li></ul></div>
+<figure style="margin:0">
+<svg viewBox="0 0 440 280" role="img" aria-label="Dropdown flips upward near bottom edge">
+  <rect x="10" y="10" width="420" height="260" rx="8" fill="#f8fafc" stroke="#475569"/><text x="20" y="262" font-size="12" fill="#6b7280">viewport bottom</text>
+  <path d="M10,250H430" stroke="#dc2626" stroke-dasharray="6 4"/>
+  <rect x="150" y="200" width="140" height="34" rx="8" fill="#2563eb"/><text x="220" y="222" text-anchor="middle" fill="#fff" font-size="13">Actions ▾</text>
+  <g><rect x="150" y="240" width="140" height="100" rx="8" fill="#fef2f2" stroke="#dc2626"/><text x="220" y="262" text-anchor="middle" font-size="12" fill="#dc2626">would overflow ✕</text>
+    <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.4;.45;.95;1" dur="5s" repeatCount="indefinite"/></g>
+  <g opacity="0"><rect x="150" y="92" width="140" height="100" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <g font-size="13"><text x="165" y="118">Download</text><text x="165" y="146">Share</text><text x="165" y="174">Delete</text></g>
+    <text x="220" y="80" text-anchor="middle" font-size="12" fill="#16a34a">flipped upwards ✓</text>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.45;.5;.95;1" dur="5s" repeatCount="indefinite"/></g>
+</svg></figure>
+</div>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Dropdown%20Menu%20_%20Front%20End%20System%20Design%20Question.pdf">Dropdown Menu PDF</a>. Focus on the <b>Layout</b> section (relative to button vs page, position, automatic flipping) and the <b>Accessibility</b> keyboard table.</div>
+
+<h2 id="photo"><span class="tag med">Medium</span> Photo Sharing (Instagram)</h2>
+<ul>
+<li><b>Requirements:</b> a feed of image and video posts from people you follow, with infinite scroll. Upload photos, crop or filter them, add one caption, and post. Mobile-first.</li>
+<li><b>Rendering:</b> posts are public and searchable, but the app is very interactive, so <b>SSR + hydration, then CSR</b>. Instagram uses React SSR, like Facebook.</li>
+<li><b>Architecture:</b> server → controller → client store (normalized) → feed UI, image posts and the post composer.</li>
+<li><b>Data model:</b> Feed (posts + pagination), Post (id, created_time, caption, images, author), User, Image (url, alt, width, height), plus NewPost as client-only composer state.</li>
+<li><b>API:</b> the feed uses <b>cursor pagination</b>. The key choice is <b>separate APIs for image upload and post creation</b>.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 230" role="img" aria-label="Presigned URL upload flow: images upload directly to S3 in background, then create post with references">
+  <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <rect x="20" y="70" width="170" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="105" y="102" text-anchor="middle" font-weight="700">Composer</text><text x="105" y="124" text-anchor="middle" font-size="12">user writes the caption…</text>
+  <rect x="390" y="15" width="180" height="60" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="480" y="50" text-anchor="middle" font-weight="700">App API</text>
+  <rect x="390" y="150" width="180" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="480" y="178" text-anchor="middle" font-weight="700">S3 / R2 bucket</text><text x="480" y="198" text-anchor="middle" font-size="12">bypasses the app servers</text>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m3)"><path id="u1" d="M190,90 C280,60 320,45 388,45"/><path id="u2" d="M190,130 C280,160 320,180 388,180"/><path id="u3" d="M190,110 C300,110 420,110 470,77"/></g>
+  <g font-size="12"><text x="210" y="55">① get presigned URL</text><text x="210" y="190">② PUT images, in parallel and in the background</text><text x="600" y="110">③ POST /posts { caption, imageIds }</text></g>
+  <g fill="#f59e0b"><circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.2;1"><mpath href="#u1"/></animateMotion></circle>
+  <circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.25;.55;1"><mpath href="#u2"/></animateMotion></circle>
+  <circle r="7" fill="#2563eb"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.65;.85;1"><mpath href="#u3"/></animateMotion></circle></g>
+</svg>
+<figcaption>Separate upload and create APIs: images upload while the user is still typing, in parallel requests. The upload API is reusable (profile photos), and direct-to-bucket uploads cut server bandwidth.</figcaption>
+</figure>
+<ul>
+<li><b>Images:</b> WebP; <code>srcset</code> or a server-chosen size for the device; prefetch off-screen images on fast networks and show low-res placeholders on slow ones; real <code>alt</code> text (Instagram generates it with ML if missing).</li>
+<li><b>Editing:</b> crop and resize on <code>&lt;canvas&gt;</code>; filters with CSS <code>filter: sepia() contrast() …</code>; convert to a blob before upload.</li>
+<li><b>Reused from the News Feed design:</b> infinite scroll, virtualization, code splitting, optimistic likes, keeping the scroll position.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Photo%20Sharing%20(e.g.%20Instagram)%20_%20Front%20End%20System%20Design%20Question.pdf">Photo Sharing PDF</a>. It's short. Read <b>Post creation API</b> (the two approaches and their pros and cons) and <b>Rendering images</b>.</div>
+
+<h2 id="email"><span class="tag med">Medium</span> Email Client (Outlook)</h2>
+<ul>
+<li><b>Background you need:</b> <b>SMTP</b> sends mail. <b>POP3</b> downloads mail to one client and deletes it from the server. <b>IMAP</b> keeps the server as the source of truth, so several clients can share flags and folders and use server-side search. Modern clients use IMAP.</li>
+<li><b>Mailbox strategies:</b> store-and-forward (POP style), server-only (webmail: always online), or <b>a server mailbox with a client-side cache</b>, which is best for speed and offline use.</li>
+<li><b>Desktop app vs webmail:</b> a desktop app (Electron) adds a menu bar, OS notifications, a dock badge and shortcuts that don't clash with the browser's.</li>
+<li><b>Architecture:</b> Flux/Redux (Mailspring's list of actions is the example), CSR (it's behind login), and a <b>task queue</b>. Actions like send, archive or move are queued locally, applied optimistically, and synced when online.</li>
+<li><b>Data model:</b> Account, Mailbox/Folder, Thread, Message, Draft (client), plus a Task queue (client). Threads group by subject or sender.</li>
+<li><b>Optimizations:</b> a virtualized message list, IndexedDB cache, keyboard shortcuts, sanitizing email HTML (XSS!) inside a sandboxed iframe.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Email%20Client%20(e.g.%20Microsoft%20Outlook)%20_%20Front%20End%20System%20Design%20Question.pdf">Email Client PDF</a>. The PDF itself is marked <i>work in progress</i>. Read the <b>POP vs IMAP table</b>, the three <b>mailbox strategies</b> with their pros and cons, and the <b>Task queue</b>.</div>
+
+<h2 id="ecom"><span class="tag med">Medium</span> E-commerce Marketplace (Amazon) <span style="font-size:14px;color:#6b7280">(40 min)</span></h2>
+<ul>
+<li><b>Pages:</b> product listing (PLP), product details (PDP), cart, checkout. Users span the globe and a range of devices, so performance means conversion. <b>Guest checkout</b> is allowed.</li>
+<li><b>Rendering:</b> <b>SSR</b> for SEO and a fast first load. Amazon, Walmart and Flipkart use MPA + SSR; modern builds use an SPA with SSR (Next.js/Remix). Hydrate, then do client-side navigation.</li>
+<li><b>Data model:</b> ProductList (products + pagination), Product (name, description, images, price), Cart (items, total), CartItem (quantity, product, price), Address (user input).</li>
+<li><b>APIs (REST):</b> <code>GET /products</code> (filters, offset pagination), <code>GET /products/{id}</code>, <code>POST /cart/products</code>, <code>PUT /cart/products/{id}/quantity</code>, <code>DELETE /cart/products/{id}</code>, <code>POST /order</code>.</li>
+<li><b>Optimizations:</b> Core Web Vitals (LCP image priority, no layout shift), image optimization, code splitting per page, prefetching the PDP on hover, i18n (currency, number and date formats), SEO structured data.</li>
+<li><b>Checkout forms (closest to banking):</b> correct <code>autocomplete</code> attributes, input types, inline validation, accessible errors, and the address format per country. <b>Payment security:</b> card fields in the payment provider's iframe (PCI scope), CSP, no card data in your JS.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="E-commerce%20Marketplace%20(e.g.%20Amazon)%20_%20Front%20End%20System%20Design%20Question.pdf">E-commerce PDF</a>. Read <b>Server-side rendering or client-side rendering?</b> (with the table of what top sites use), the <b>API</b> section, and the checkout and form optimizations at the end. <b>Read this one before Crisil.</b></div>
+
+<h2 id="travel"><span class="tag med">Medium</span> Travel Booking (Airbnb)</h2>
+<ul>
+<li><b>Features:</b> search by location, dates and guests; a results list (and map); a details page; reservations. Global users. Browsing doesn't require login; booking does.</li>
+<li><b>Rendering:</b> SSR for SEO (Airbnb, Expedia and Booking use SSR with React). Airbnb uses an SPA on some routes.</li>
+<li><b>API design detail the PDF discusses:</b> how to encode search params. Date range as <code>check_in</code> + <code>check_out</code> (clear) vs a tuple (short but unclear); location as a city, coordinates + radius, or map bounds; amenities as separate query params vs an object. Paginate with page + size.</li>
+<li><b>Bookmarkable search:</b> keep every filter in the URL so results can be shared and survive a refresh.</li>
+<li><b>SEO tricks:</b> pre-generate pages for popular searches ("Hotels in Goa"); <b>dynamic rendering</b> (serve crawlers pre-rendered pages).</li>
+<li><b>i18n:</b> currency, date formats, RTL, translated strings, and the <code>:lang()</code> CSS pseudo-class to adjust the display.</li>
+<li>Also: an accessible date-picker, image carousels on listings, and a map that stays in sync with the list.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Travel%20Booking%20(e.g.%20Airbnb)%20_%20Front%20End%20System%20Design%20Question.pdf">Travel Booking PDF</a>. Read the <b>search API parameter format</b> tables (a good API-design discussion) and the <b>Optimizations</b> (bookmarkable search, SEO, i18n).</div>
+
+<!-- ================= HARD ================= -->
+<h2 id="chat"><span class="tag hard">Hard</span> Chat App (Messenger)</h2>
+<ul>
+<li><b>Requirements:</b> real-time 1:1 and group text messages, works <b>offline</b> (read history, queue sends), syncs across tabs and devices.</li>
+<li><b>The key design: the client database is the source of truth for the UI.</b> The UI reads from IndexedDB. A <b>data syncer</b> keeps IndexedDB and the server in step, in both directions. CSR (behind login).</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 250" role="img" aria-label="Chat architecture with IndexedDB, syncer, websocket, and message status states">
+  <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <rect x="20" y="30" width="160" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="100" y="70" text-anchor="middle" font-weight="700">Chat UI</text>
+  <rect x="250" y="30" width="180" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="340" y="60" text-anchor="middle" font-weight="700">IndexedDB</text><text x="340" y="82" text-anchor="middle" font-size="12">source of truth for UI</text>
+  <rect x="500" y="30" width="170" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="585" y="60" text-anchor="middle" font-weight="700">Data syncer</text><text x="585" y="82" text-anchor="middle" font-size="12">+ send scheduler</text>
+  <rect x="770" y="30" width="170" height="70" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="855" y="60" text-anchor="middle" font-weight="700">Server</text><text x="855" y="82" text-anchor="middle" font-size="12">WebSocket</text>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m4)"><path id="c1" d="M180,55H248"/><path id="c2" d="M430,55H498"/><path id="c3" d="M670,55H768"/><path id="c4" d="M768,80H672"/><path id="c5" d="M498,80H432"/><path id="c6" d="M248,80H182"/></g>
+  <g fill="#f59e0b"><circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.1;1"><mpath href="#c1"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.12;.22;1"><mpath href="#c2"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.24;.36;1"><mpath href="#c3"/></animateMotion></circle></g>
+  <g fill="#16a34a"><circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.5;.62;1"><mpath href="#c4"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.64;.74;1"><mpath href="#c5"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.76;.86;1"><mpath href="#c6"/></animateMotion></circle></g>
+  <g font-size="13" text-anchor="middle">
+    <rect x="40" y="150" width="150" height="56" rx="8" fill="#f1f5f9"/><text x="115" y="175" font-weight="700">Sending</text><text x="115" y="195">🕓 clock</text>
+    <rect x="220" y="150" width="150" height="56" rx="8" fill="#f1f5f9"/><text x="295" y="175" font-weight="700">Sent</text><text x="295" y="195">✓ one grey tick</text>
+    <rect x="400" y="150" width="150" height="56" rx="8" fill="#f1f5f9"/><text x="475" y="175" font-weight="700">Delivered</text><text x="475" y="195">✓✓ grey</text>
+    <rect x="580" y="150" width="150" height="56" rx="8" fill="#dbeafe"/><text x="655" y="175" font-weight="700">Read</text><text x="655" y="195">✓✓ blue</text>
+    <rect x="760" y="150" width="150" height="56" rx="8" fill="#fef2f2"/><text x="835" y="175" font-weight="700">Failed</text><text x="835" y="195">❗ retry</text></g>
+  <rect x="38" y="148" width="154" height="60" rx="9" fill="none" stroke="#f59e0b" stroke-width="3"><animate attributeName="x" values="38;218;398;578;38" keyTimes="0;.25;.5;.75;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></rect>
+  <text x="480" y="235" text-anchor="middle" font-size="12" fill="#6b7280">Outgoing (orange): written to IndexedDB first, then sent. Incoming (green): pushed over the WebSocket, then saved, then rendered.</text>
+</svg></figure>
+<ul>
+<li><b>Data model:</b> Conversation, User, ConversationUser, Message (all synced), plus client-only DraftMessage and SendMessageScheduler (tracks status and retries).</li>
+<li><b>APIs:</b> send message, sync outgoing messages (the offline queue), server events over the WebSocket (new message, status change), fetch conversations, fetch a conversation's messages with a <b>cursor</b>.</li>
+<li><b>Tricky parts:</b> ordering (use server timestamps or sequence numbers, and a client ID for deduplication), messages sent offline, multiple tabs (BroadcastChannel or a SharedWorker so only one socket and syncer run), keeping the scroll position when older messages load at the top.</li>
+<li><b>Real-time:</b> short polling vs long polling vs <b>WebSockets</b> (chosen); see the building-blocks diagram.</li>
+<li><b>Accessibility:</b> <code>aria-live</code> for incoming messages, a properly labelled composer, and keyboard movement between conversations.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Chat%20App%20(e.g.%20Messenger)%20_%20Front%20End%20System%20Design%20Question.pdf">Chat App PDF</a>. Read <b>Tricky scenarios</b>, the <b>message status table</b>, <b>Client database</b> (choosing storage, syncing across tabs, IndexedDB best practices) and <b>Real-time updates</b>.</div>
+
+<h2 id="pinterest"><span class="tag hard">Hard</span> Pinterest</h2>
+<ul>
+<li><b>Requirements:</b> an infinite masonry feed of pins (images, GIFs, videos) ordered by relevance, on all devices.</li>
+<li><b>Rendering:</b> SSR the first page, hydrate, then CSR. The feed API uses cursor pagination with a <b>dynamic page size</b> based on the number of columns: 2 on mobile (10–20 items), 4–5 on laptops (20–40), 6+ on large screens (40+).</li>
+<li><b>Masonry: the heart of the question.</b> Each pin goes into the <b>currently shortest column</b>, with absolute position (<code>top</code>, <code>left</code>). This needs each image's height <b>before it loads</b>, so the API returns width and height (the "boundary dimensions"). Recompute when the container resizes.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Masonry placement into shortest column">
+  <g stroke="#cbd5e1" stroke-dasharray="4 4"><path d="M300,20V280M480,20V280M660,20V280"/></g>
+  <rect x="120" y="20" width="720" height="260" fill="none" stroke="#475569" rx="8"/>
+  <g fill="#bfdbfe" stroke="#2563eb">
+    <rect x="130" y="30" width="160" height="90" rx="8"/><rect x="310" y="30" width="160" height="60" rx="8"/><rect x="490" y="30" width="160" height="110" rx="8"/><rect x="670" y="30" width="160" height="70" rx="8"/></g>
+  <g fill="#fde68a" stroke="#ca8a04" opacity="0">
+    <rect x="310" y="100" width="160" height="80" rx="8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.15;.2;1" dur="8s" repeatCount="indefinite"/></rect>
+    <rect x="670" y="110" width="160" height="100" rx="8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.35;.4;1" dur="8s" repeatCount="indefinite"/></rect>
+    <rect x="130" y="130" width="160" height="70" rx="8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.55;.6;1" dur="8s" repeatCount="indefinite"/></rect>
+    <rect x="490" y="150" width="160" height="90" rx="8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.75;.8;1" dur="8s" repeatCount="indefinite"/></rect></g>
+  <text x="20" y="80" font-size="13" font-weight="700">New pins</text><text x="20" y="100" font-size="12" fill="#6b7280">go to the</text><text x="20" y="116" font-size="12" fill="#6b7280">shortest</text><text x="20" y="132" font-size="12" fill="#6b7280">column</text>
+  <text x="480" y="298" text-anchor="middle" font-size="12" fill="#6b7280">column heights: track an array [h0, h1, h2, h3] → place in argmin → h[col] += pinHeight + gap</text>
+</svg></figure>
+<ul>
+<li><b>Images:</b> responsive <code>srcset</code>, preload the next screen, convert GIFs to video (much smaller), and use a placeholder in the image's dominant colour.</li>
+<li><b>Performance:</b> list virtualization, avoiding reflows (batch the position calculations; advanced: paint scheduling), auto-refresh when the feed is stale, and a PWA (Pinterest's well-known PWA case study).</li>
+<li><b>UX and accessibility:</b> loading skeletons, error retry, i18n, alt text, and a sensible keyboard order across columns.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Pinterest%20_%20Front%20End%20System%20Design%20Question.pdf">Pinterest PDF</a>. Read <b>Masonry layout implementation</b> (ordering within columns, boundary dimensions, resizing), <b>Dynamic page size</b>, and <b>List virtualization</b>.</div>
+
+<h2 id="netflix"><span class="tag hard">Hard</span> Video Streaming (Netflix) <span style="font-size:14px;color:#6b7280">(45 min)</span></h2>
+<ul>
+<li><b>Rendering varies per page:</b> the public title page is fully SSR'd (SEO); browse is SSR above the fold; the watch page is SSR'd app data and then a CSR player. YouTube SSRs a skeleton.</li>
+<li><b>Video player:</b> components (progress bar, control bar, media), its own state and API, and keyboard shortcuts (Space play/pause, arrows skip, F fullscreen, M mute). Subtitles use WebVTT.</li>
+<li><b>Progressive download</b> (<code>&lt;video src="movie.mp4"&gt;</code>) doesn't work at Netflix scale: one fixed quality, wasted bandwidth when users stop early, and poor seeking.</li>
+<li><b>Streaming:</b> the <b>Media Source Extensions API</b> lets JS feed small segments into the <code>&lt;video&gt;</code> element. A <b>manifest</b> (<b>DASH</b> <code>.mpd</code> or <b>HLS</b> <code>.m3u8</code>) lists the segments at each bitrate.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 240" role="img" aria-label="Adaptive bitrate switching segment quality as bandwidth changes">
+  <text x="20" y="30" font-weight="700">Bandwidth</text>
+  <polyline points="120,60 280,55 360,120 520,130 600,50 900,45" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <g font-size="12" fill="#6b7280"><text x="120" y="45">fast Wi-Fi</text><text x="380" y="150">congestion</text><text x="640" y="35">recovered</text></g>
+  <text x="20" y="200" font-weight="700">Segments</text>
+  <g font-size="12" text-anchor="middle" font-weight="700">
+    <g><rect x="120" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="157" y="200" fill="#fff">1080p</text></g>
+    <g><rect x="200" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="237" y="200" fill="#fff">1080p</text></g>
+    <g><rect x="280" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="317" y="200" fill="#fff">1080p</text></g>
+    <g><rect x="360" y="175" width="75" height="40" rx="6" fill="#f59e0b"/><text x="397" y="200" fill="#fff">480p</text></g>
+    <g><rect x="440" y="175" width="75" height="40" rx="6" fill="#f59e0b"/><text x="477" y="200" fill="#fff">480p</text></g>
+    <g><rect x="520" y="175" width="75" height="40" rx="6" fill="#eab308"/><text x="557" y="200" fill="#fff">720p</text></g>
+    <g><rect x="600" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="637" y="200" fill="#fff">1080p</text></g>
+    <g><rect x="680" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="717" y="200" fill="#fff">1080p</text></g>
+    <g><rect x="760" y="175" width="75" height="40" rx="6" fill="#16a34a"/><text x="797" y="200" fill="#fff">1080p</text></g></g>
+  <rect x="118" y="170" width="4" height="50" fill="#dc2626"><animate attributeName="x" values="118;836" dur="8s" repeatCount="indefinite"/></rect>
+  <text x="480" y="235" text-anchor="middle" font-size="12" fill="#6b7280">The playhead (red) moves on; the player picks each next segment's bitrate from bandwidth, buffer, codecs and player size, so it never stalls.</text>
+</svg></figure>
+<ul>
+<li><b>Adaptive bitrate inputs:</b> available bandwidth, codec support (<code>MediaCapabilities.decodingInfo()</code>), connection quality, player dimensions (no 4K in a small window) and playback rate.</li>
+<li><b>Other optimizations:</b> preload the first segments on hover (Netflix's hover previews), lazy-load the artwork rows, and a performance budget on TV devices.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Video%20Streaming%20(e.g.%20Netflix)%20_%20Front%20End%20System%20Design%20Question.pdf">Video Streaming PDF</a>. Read the <b>Rendering approach</b> table, <b>Drawbacks of using &lt;video&gt;</b>, <b>Media Source API</b>, <b>Adaptive Bitrate Streaming</b> and <b>DASH vs HLS</b>.</div>
+
+<h2 id="rte"><span class="tag hard">Hard</span> Rich Text Editor <span style="font-size:14px;color:#6b7280">(40 min, by an ex-Meta staff engineer)</span></h2>
+<ul>
+<li><b>Requirements:</b> block formatting (headings, paragraphs, quotes, lists), inline formatting (bold, italic, underline), media, keyboard shortcuts, undo/redo, paste, accessibility.</li>
+<li><b>Why not just <code>contenteditable</code>?</b> Browsers produce inconsistent HTML and you lose control of the model. The modern answer, used by <b>Lexical</b> (Meta, successor of Draft.js): keep <b>your own immutable EditorState</b> as the source of truth and use contenteditable only for input and caret.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 200" role="img" aria-label="Editor update loop: input event to command, update state, transforms, reconcile DOM">
+  <defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g text-anchor="middle" font-size="13">
+  <rect x="20" y="60" width="160" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="100" y="90" font-weight="700">Keypress / Ctrl+B</text><text x="100" y="110">beforeinput event</text>
+  <rect x="215" y="60" width="160" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="295" y="90" font-weight="700">Command</text><text x="295" y="110">FORMAT_TEXT 'bold'</text>
+  <rect x="410" y="60" width="160" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="490" y="90" font-weight="700">New EditorState</text><text x="490" y="110">nodes + selection</text>
+  <rect x="605" y="60" width="160" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="685" y="90" font-weight="700">Transforms</text><text x="685" y="110">normalize nodes</text>
+  <rect x="800" y="60" width="140" height="70" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="870" y="90" font-weight="700">Reconcile</text><text x="870" y="110">patch only dirty DOM</text></g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m5)"><path id="r1" d="M180,95H213"/><path id="r2" d="M375,95H408"/><path id="r3" d="M570,95H603"/><path id="r4" d="M765,95H798"/></g>
+  <g fill="#f59e0b"><circle r="6"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.15;1"><mpath href="#r1"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.2;.35;1"><mpath href="#r2"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.4;.55;1"><mpath href="#r3"/></animateMotion></circle>
+  <circle r="6"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.6;.75;1"><mpath href="#r4"/></animateMotion></circle></g>
+  <text x="480" y="170" text-anchor="middle" font-size="12" fill="#6b7280">The previous EditorState is kept as-is (immutable), so it goes onto the undo stack. Structural sharing keeps that cheap.</text>
+</svg></figure>
+<ul>
+<li><b>Data model:</b> nodes in a map keyed by <code>NodeKey</code>, which gives O(1) lookup and cheap reparenting (sibling and parent pointers, like a linked list). Element nodes (paragraph, heading, list) contain TextNodes, and inline formats are <b>bit flags</b> on a text node. The selection state (anchor and focus, and it can be backwards) mirrors the DOM selection.</li>
+<li><b>APIs:</b> editor initialization (theme: node type → CSS class), <code>editor.update()</code>, serialization (JSON, HTML, Markdown), listeners and commands (which can stop propagation), and plugins.</li>
+<li><b>Undo/redo:</b> a stack of states with structural sharing. Merge consecutive typing into one undo step (granularity).</li>
+<li><b>Also:</b> headless mode (server-side), custom nodes (mentions, images), sanitizing pasted HTML, and accessibility (ARIA on the toolbar, announcing formatting).</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Rich%20Text%20Editor%20_%20Front%20End%20System%20Design%20Question.pdf">Rich Text Editor PDF</a> (40 pages; read it last). Read <b>Which rendering approach to choose?</b>, <b>Model and state design</b>, <b>Content state</b> (advantages and disadvantages of the node map), <b>Selection state</b> and <b>Undo/redo</b>.</div>
+
+<h2 id="gdocs"><span class="tag hard">Hard</span> Google Docs <span style="font-size:14px;color:#6b7280">(asked at Atlassian, OpenAI)</span></h2>
+<ul>
+<li><b>Builds on the Rich Text Editor.</b> The new part is <b>real-time collaboration</b>: any participant can edit, and others see the changes live.</li>
+<li><b>Send changes, not the whole document.</b> Use a client-server model rather than peer-to-peer (simpler, central ordering, works with access control).</li>
+<li><b>Concurrency models considered:</b> last-write-wins (loses edits), floor control or locks (one editor at a time: bad UX), transaction-based, version detection. Then <b>conflict resolution</b>, which needs convergence and intention preservation.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 960 280" role="img" aria-label="Operational transformation: two concurrent inserts transformed by server to converge">
+  <g font-size="13"><text x="20" y="30" font-weight="700">Start: "Hello"</text></g>
+  <rect x="20" y="50" width="250" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="145" y="78" text-anchor="middle" font-weight="700">Alice</text><text x="145" y="102" text-anchor="middle" font-size="13">insert "!" at 5</text>
+  <rect x="690" y="50" width="250" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="815" y="78" text-anchor="middle" font-weight="700">Bob</text><text x="815" y="102" text-anchor="middle" font-size="13">insert "Oh " at 0</text>
+  <rect x="355" y="130" width="250" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="480" y="157" text-anchor="middle" font-weight="700">Server (orders ops by revision)</text>
+  <text x="480" y="180" text-anchor="middle" font-size="12">Bob's op is first (rev 12). Alice's insert at 5</text><text x="480" y="198" text-anchor="middle" font-size="12">is transformed → insert at 8 (shifted by 3)</text>
+  <g stroke="#64748b" stroke-width="2" fill="none"><path id="g1" d="M145,120 C145,170 250,170 353,170"/><path id="g2" d="M815,120 C815,170 710,170 607,170"/><path id="g3" d="M480,210 V245"/></g>
+  <circle r="7" fill="#2563eb"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.1;.4;1"><mpath href="#g1"/></animateMotion></circle>
+  <circle r="7" fill="#ea580c"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.05;.3;1"><mpath href="#g2"/></animateMotion></circle>
+  <circle r="7" fill="#16a34a"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.5;.7;1"><mpath href="#g3"/></animateMotion></circle>
+  <rect x="330" y="245" width="300" height="32" rx="8" fill="#16a34a"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.7;.72;1" dur="6s" repeatCount="indefinite"/></rect>
+  <text x="480" y="267" text-anchor="middle" fill="#fff" font-weight="700">Everyone converges: "Oh Hello!"<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.7;.72;1" dur="6s" repeatCount="indefinite"/></text>
+</svg></figure>
+<table>
+<tr><th></th><th>OT (Operational Transformation)</th><th>CRDT (Conflict-free Replicated Data Type)</th></tr>
+<tr><td>Idea</td><td>Transform concurrent ops against each other so they still apply correctly</td><td>A data structure in which every op commutes; merging always converges</td></tr>
+<tr><td>Needs</td><td>A central server to order ops</td><td>No central authority; works peer-to-peer and offline</td></tr>
+<tr><td>Used by</td><td><b>Google Docs</b></td><td>Figma-like tools, Yjs, Automerge</td></tr>
+<tr><td>Cost</td><td>Transform functions are tricky to get right</td><td>Metadata overhead (IDs for every character)</td></tr>
+</table>
+<ul>
+<li><b>Protocol (the PDF's choice):</b> a central server stores the document as a <b>revision log</b>. Clients send small ops (batched, sent on a short timer), tagged with the revision they were based on. The server transforms them, applies them, and broadcasts. Transport is a WebSocket.</li>
+<li><b>APIs:</b> initialization (document + revision), update/save, <b>ack callback</b> (your op was accepted at rev N), on-update callback (others' ops), on-reconnect (resend unacknowledged ops).</li>
+<li><b>Deep dive:</b> version history (snapshots plus the log), <b>undo affects only your own ops</b>, presence (cursors and names), reliability when offline or reconnecting.</li>
+</ul>
+<div class="card read"><b>Read the PDF:</b> <a class="pdf" href="Google%20Docs%20_%20Front%20End%20System%20Design%20Question.pdf">Google Docs PDF</a> (41 pages). Read <b>Concurrency control model</b>, <b>Operational Transformations</b> (with its visualization), <b>CRDTs</b>, <b>Collaboration protocol</b> and <b>Undo/redo</b>. Do the Rich Text Editor first.</div>
+
+<!-- QA -->
+<h2 id="qa">Quick self-test</h2>
+<details><summary>Why render an embeddable widget in an iframe?</summary>Styles and JS are isolated both ways, and embedding is a copy-paste snippet. The trade-off is a slower load and no outside styling.</details>
+<details><summary>Cursor or offset pagination for an infinite feed?</summary>Cursor. It stays stable when new items are inserted, so there are no duplicates or gaps, and it's efficient on big tables.</details>
+<details><summary>Why use separate image-upload and create-post APIs?</summary>Uploads happen in the background and in parallel while the user types. The upload API is reusable, and presigned URLs go straight to the bucket, saving server bandwidth.</details>
+<details><summary>What 4 things must a modal do for accessibility?</summary><code>role="dialog"</code> + <code>aria-modal</code> + a label; move focus in on open; trap Tab; Esc closes and returns focus to the trigger.</details>
+<details><summary>How do you avoid a dropdown being clipped by <code>overflow:hidden</code>?</summary>Render it in a portal and position it with <code>getBoundingClientRect()</code>. Flip it when it would overflow the viewport.</details>
+<details><summary>Masonry: how do you place a pin, and what does the API need to return?</summary>Put it in the shortest column (track the column heights). The API must return image width and height so the layout is known before the images load.</details>
+<details><summary>Why is the client DB the source of truth in a chat app?</summary>The app works offline, renders instantly, and every tab sees the same data. A syncer reconciles it with the server, and outgoing messages are queued with a status.</details>
+<details><summary>Why is <code>&lt;video src&gt;</code> not enough for Netflix?</summary>It has one fixed quality and wastes bandwidth. You need MSE + DASH/HLS segments for adaptive bitrate.</details>
+<details><summary>OT vs CRDT in one sentence each?</summary>OT transforms concurrent ops through a central server (Google Docs). CRDTs use data structures whose ops always commute, so replicas converge without a server.</details>
+<details><summary>SSR or CSR for a banking dashboard behind login?</summary>Mostly CSR (or SSR'd shell + CSR). SEO doesn't matter behind login. Focus on fast loading (code splitting), security (CSP, no tokens in JS storage) and accessibility.</details>
+</main>
+</body>
+</html>

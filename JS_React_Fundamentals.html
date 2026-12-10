@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS &amp; React fundamentals: visual prep</title>
+<style>
+  :root{--blue:#2563eb;--blue-bg:#eff6ff;--org:#ea580c;--org-bg:#fff7ed;--grn:#16a34a;--grn-bg:#f0fdf4;--pur:#7c3aed;--pur-bg:#f5f3ff;--red:#dc2626;--red-bg:#fef2f2;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--page:#f8fafc}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  nav{position:fixed;inset:0 auto 0 0;width:250px;overflow:auto;padding:20px 16px;background:#0f172a;color:#cbd5e1;font-size:14px}
+  nav b{color:#fff;display:block;margin:12px 0 6px}
+  nav a{display:block;color:#cbd5e1;text-decoration:none;padding:3px 8px;border-radius:6px} nav a:hover{background:#1e293b;color:#fff}
+  main{margin-left:250px;padding:32px 48px 80px;max-width:1100px}
+  h1{font-size:30px;margin:0 0 4px} h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:2px solid var(--line)} h3{font-size:18px;margin:22px 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .key{border-left:4px solid var(--blue);background:var(--blue-bg)} .warn{border-left:4px solid var(--org);background:var(--org-bg)} .good{border-left:4px solid var(--grn);background:var(--grn-bg)} .bad{border-left:4px solid var(--red);background:var(--red-bg)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;background:#fff} th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top} th{background:#f1f5f9}
+  code{font-family:Consolas,monospace;font-size:13.5px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.5;margin:8px 0} pre code{background:none;color:inherit;padding:0}
+  .c{color:#94a3b8}.k{color:#f472b6}.s{color:#86efac}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px} figcaption{color:var(--muted);font-size:14px;padding:8px 6px 0}
+  svg{width:100%;height:auto;display:block} svg text{font-family:system-ui,sans-serif}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0} summary{cursor:pointer;font-weight:600}
+  details[open] summary{color:var(--blue);margin-bottom:6px}
+  .src{font-size:13px;color:var(--muted)}
+  .el li{animation:hl 12s infinite;padding:3px 8px;border-radius:6px}
+  .el li:nth-child(2){animation-delay:2s}.el li:nth-child(3){animation-delay:4s}.el li:nth-child(4){animation-delay:6s}.el li:nth-child(5){animation-delay:8s}.el li:nth-child(6){animation-delay:10s}
+  @keyframes hl{0%,15%{background:#fde68a}16.7%,100%{background:transparent}}
+  .pulse{animation:pulse 1.6s ease-in-out infinite} @keyframes pulse{50%{opacity:.35}}
+  .grid2>*{min-width:0}
+  .ex{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0} .ex pre{margin:0} .ex p{margin:6px 2px 2px;font-size:14.5px}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <b>JavaScript</b>
+  <a href="#scope">1. Scope, hoisting, TDZ</a>
+  <a href="#closure">2. Closures</a>
+  <a href="#this">3. this, call/apply/bind</a>
+  <a href="#proto">4. Prototypes</a>
+  <a href="#loop">5. Event loop (animated)</a>
+  <a href="#promise">6. Promises &amp; async</a>
+  <a href="#debounce">7. Debounce vs throttle</a>
+  <a href="#events">8. DOM events</a>
+  <a href="#types">9. Types, equality, copies</a>
+  <b>Polyfills (repo)</b>
+  <a href="#poly">10. Polyfills + their bugs</a>
+  <b>React</b>
+  <a href="#render">11. Render cycle &amp; hooks</a>
+  <a href="#stale">12. Stale closures (ChatGPT chat)</a>
+  <a href="#portal">13. Portals (ChatGPT chat)</a>
+  <a href="#perf">14. Memo, keys, Context vs Redux</a>
+  <b>Practice</b>
+  <a href="#lld">15. LLD machine coding</a>
+  <a href="#puzzles">16. Output puzzles</a>
+</nav>
+<main>
+<h1>JS &amp; React fundamentals</h1>
+<p class="sub">Sources: the polyfills file in the <a href="https://github.com/rajatmaheshwari2512/frontend-lld">frontend-lld repo</a>, and your <a href="https://chatgpt.com/share/6b193d11-7fc4-83e8-b810-f76df7537bca">ChatGPT chat</a>. That chat is short: it covers <b>React portals</b> and the <b>setTimeout stale-closure bug</b>, both in sections 12–13. The rest is the standard interview set. The diagrams animate; watch one full loop.</p>
+
+<!-- 1 -->
+<h2 id="scope">1. Scope, hoisting and the TDZ</h2>
+<figure>
+<svg viewBox="0 0 960 220" role="img" aria-label="Hoisting timeline: var is undefined, let and const are in temporal dead zone until declaration">
+  <text x="20" y="30" font-weight="700">The creation phase hoists every declaration. What you can read before the declaration line:</text>
+  <g font-size="14">
+  <rect x="20" y="50" width="280" height="140" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="160" y="78" text-anchor="middle" font-weight="700">var</text>
+  <text x="160" y="105" text-anchor="middle">hoisted + set to <tspan font-weight="700">undefined</tspan></text><text x="160" y="130" text-anchor="middle" font-family="Consolas">console.log(a) // undefined</text><text x="160" y="160" text-anchor="middle" font-size="12">function-scoped; ignores blocks</text>
+  <rect x="340" y="50" width="280" height="140" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="480" y="78" text-anchor="middle" font-weight="700">let / const</text>
+  <text x="480" y="105" text-anchor="middle">hoisted but <tspan font-weight="700">uninitialized</tspan> (TDZ)</text><text x="480" y="130" text-anchor="middle" font-family="Consolas">console.log(b) // ReferenceError</text><text x="480" y="160" text-anchor="middle" font-size="12">block-scoped; const can't be reassigned</text>
+  <rect x="660" y="50" width="280" height="140" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="800" y="78" text-anchor="middle" font-weight="700">function declaration</text>
+  <text x="800" y="105" text-anchor="middle">hoisted <tspan font-weight="700">with its body</tspan></text><text x="800" y="130" text-anchor="middle" font-family="Consolas">foo() // works</text><text x="800" y="160" text-anchor="middle" font-size="12">function expressions follow var/let rules</text></g>
+  <rect x="340" y="50" width="280" height="140" rx="10" fill="none" stroke="#dc2626" stroke-width="4" class="pulse"/>
+</svg></figure>
+<div class="card key"><b>Scope chain:</b> when a variable is read, JS looks in the current scope, then the enclosing one, and so on up to global. The chain is fixed by <b>where the code is written</b> (lexical scope), not by where it's called.</div>
+<h3>Examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>console.log(a); <span class="c">// undefined</span>
+var a = 5;
+<span class="c">// JS treats it as: var a; console.log(a); a = 5;</span></code></pre>
+<p>Only the declaration is hoisted, not the assignment. So <code>a</code> exists, but it's still <code>undefined</code>.</p></div>
+<div class="ex"><pre><code>console.log(b); <span class="c">// ReferenceError</span>
+let b = 5;</code></pre>
+<p>From the start of the block to the <code>let</code> line, <code>b</code> is in the TDZ: it exists, but touching it throws.</p></div>
+<div class="ex"><pre><code>if (true) { var x = 1; let y = 2; }
+console.log(x); <span class="c">// 1</span>
+console.log(y); <span class="c">// ReferenceError</span></code></pre>
+<p><code>var</code> ignores the block and leaks into the function. <code>let</code> stays inside the <code>{ }</code>.</p></div>
+<div class="ex"><pre><code>sayHi();   <span class="c">// "hi": hoisted with its body</span>
+sayBye();  <span class="c">// TypeError: sayBye is not a function</span>
+function sayHi() { console.log('hi'); }
+var sayBye = function () { console.log('bye'); };</code></pre>
+<p>A function expression is just a <code>var</code> holding a function. Before its line it's <code>undefined</code>, and calling <code>undefined</code> throws.</p></div>
+<div class="ex"><pre><code>const user = { name: 'A' };
+user.name = 'B';   <span class="c">// OK</span>
+user = {};         <span class="c">// TypeError</span></code></pre>
+<p><code>const</code> locks the <b>name</b>, not the value. You can still change the object; you just can't point the name at a new one. <code>Object.freeze</code> blocks changes, but only one level deep.</p></div>
+<div class="ex"><pre><code>let x = 'global';
+function outer() {
+  let x = 'outer';
+  return function inner() { return x; };
+}
+outer()(); <span class="c">// 'outer'</span></code></pre>
+<p>Lexical scope: <code>inner</code> looks up <code>x</code> where it was <b>written</b>, so it finds <code>'outer'</code> before reaching global. An inner variable hiding an outer one of the same name is called <b>shadowing</b>.</p></div>
+</div>
+
+<!-- 2 -->
+<h2 id="closure">2. Closures</h2>
+<p>A closure is a function bundled with <b>references</b> to the variables in scope where it was created. It keeps them alive after the outer function returns.</p>
+<div class="grid2">
+<pre><code><span class="k">function</span> makeCounter() {
+  <span class="k">let</span> count = <span class="s">0</span>;               <span class="c">// private</span>
+  <span class="k">return</span> () =&gt; ++count;        <span class="c">// closes over count</span>
+}
+<span class="k">const</span> c = makeCounter();
+c(); c(); <span class="c">// 1, 2: count survives in the closure</span>
+
+<span class="c">// classic loop question</span>
+<span class="k">for</span> (<span class="k">var</span> i = <span class="s">0</span>; i &lt; <span class="s">3</span>; i++) setTimeout(() =&gt; console.log(i));
+<span class="c">// 3 3 3: ONE shared var i</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="s">0</span>; i &lt; <span class="s">3</span>; i++) setTimeout(() =&gt; console.log(i));
+<span class="c">// 0 1 2: a NEW i binding per iteration</span></code></pre>
+<figure style="margin:0">
+<svg viewBox="0 0 440 250" role="img" aria-label="var shares one binding, let creates one per iteration">
+  <text x="110" y="24" text-anchor="middle" font-weight="700">var: 1 binding</text><text x="330" y="24" text-anchor="middle" font-weight="700">let: 3 bindings</text>
+  <rect x="60" y="100" width="100" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="110" y="131" text-anchor="middle" font-family="Consolas">i = 3</text>
+  <g font-size="12" text-anchor="middle"><rect x="20" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="48" y="210">cb 1</text><rect x="82" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="110" y="210">cb 2</text><rect x="144" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="172" y="210">cb 3</text></g>
+  <g stroke="#dc2626" stroke-width="2"><path d="M48,190L95,150M110,190V150M172,190L125,150"/></g>
+  <g font-family="Consolas" text-anchor="middle"><rect x="250" y="100" width="50" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="275" y="131">i=0</text>
+  <rect x="306" y="100" width="50" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="331" y="131">i=1</text>
+  <rect x="362" y="100" width="50" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="387" y="131">i=2</text></g>
+  <g font-size="12" text-anchor="middle"><rect x="247" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="275" y="210">cb 1</text><rect x="303" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="331" y="210">cb 2</text><rect x="359" y="190" width="56" height="30" rx="6" fill="#f1f5f9"/><text x="387" y="210">cb 3</text></g>
+  <g stroke="#16a34a" stroke-width="2"><path d="M275,190V150M331,190V150M387,190V150"/></g>
+  <text x="110" y="244" text-anchor="middle" font-size="12" fill="#dc2626">prints 3 3 3</text><text x="330" y="244" text-anchor="middle" font-size="12" fill="#16a34a">prints 0 1 2</text>
+</svg></figure>
+</div>
+<p>Uses: private state, factory functions, memoize, once, debounce and throttle (all closures), and React hooks. Watch out for stale values (section 12) and memory kept alive by forgotten listeners.</p>
+<h3>More examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>for (var i = 0; i &lt; 3; i++) {
+  (function (j) {
+    setTimeout(() =&gt; console.log(j));
+  })(i);
+}  <span class="c">// 0 1 2</span></code></pre>
+<p>The pre-ES6 fix: an IIFE makes a new scope on each pass and copies <code>i</code> into <code>j</code>. Today, just use <code>let</code>.</p></div>
+<div class="ex"><pre><code>function createBank(initial) {
+  let balance = initial;
+  return {
+    deposit: (n) =&gt; (balance += n),
+    getBalance: () =&gt; balance,
+  };
+}
+const acc = createBank(100);
+acc.deposit(50);  acc.getBalance(); <span class="c">// 150</span>
+acc.balance;                         <span class="c">// undefined: truly private</span></code></pre>
+<p>Module pattern: both methods close over the same <code>balance</code>. Outside code can only reach it through them.</p></div>
+<div class="ex"><pre><code>function memoize(fn) {
+  const cache = new Map();
+  return (n) =&gt; {
+    if (cache.has(n)) return cache.get(n);
+    const v = fn(n);
+    cache.set(n, v);
+    return v;
+  };
+}
+const fastSquare = memoize((n) =&gt; n * n);</code></pre>
+<p>The cache lives in the closure: it lasts across calls without being a global.</p></div>
+<div class="ex"><pre><code>function attach() {
+  const big = new Array(1e6).fill('x');
+  window.addEventListener('scroll', () =&gt; big.length);
+}
+<span class="c">// big can never be garbage collected</span></code></pre>
+<p>A closure keeps alive everything it references, so a listener you never remove leaks memory. In React, remove it in the effect cleanup.</p></div>
+</div>
+
+<!-- 3 -->
+<h2 id="this">3. <code>this</code>, and call / apply / bind</h2>
+<figure>
+<svg viewBox="0 0 960 260" role="img" aria-label="Decision tree for this binding">
+  <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g font-size="13" text-anchor="middle">
+  <rect x="20" y="20" width="200" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="120" y="50" font-weight="700">Arrow function?</text>
+  <rect x="20" y="150" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="120" y="175">YES → this of the</text><text x="120" y="195">enclosing scope (lexical)</text>
+  <rect x="260" y="20" width="200" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="360" y="50" font-weight="700">Called with new?</text>
+  <rect x="260" y="150" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="360" y="185">→ the new object</text>
+  <rect x="500" y="20" width="200" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="600" y="42" font-weight="700">call / apply / bind?</text><text x="600" y="60" font-size="11">(explicit)</text>
+  <rect x="500" y="150" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="600" y="185">→ the object you passed</text>
+  <rect x="740" y="20" width="200" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="840" y="42" font-weight="700">obj.method()?</text><text x="840" y="60" font-size="11">(implicit)</text>
+  <rect x="740" y="150" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="840" y="175">YES → obj</text><text x="840" y="195">NO → undefined (strict) / window</text></g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m1)"><path d="M120,70V148"/><path d="M220,45H258"/><path d="M360,70V148"/><path d="M460,45H498"/><path d="M600,70V148"/><path d="M700,45H738"/><path d="M840,70V148"/></g>
+  <g font-size="11" fill="#6b7280"><text x="225" y="38">no</text><text x="465" y="38">no</text><text x="705" y="38">no</text><text x="125" y="110">yes</text><text x="365" y="110">yes</text><text x="605" y="110">yes</text></g>
+  <text x="480" y="245" text-anchor="middle" font-size="13">Precedence: arrow (can't be changed) &gt; new &gt; explicit &gt; implicit &gt; default. Classic trap: <tspan font-family="Consolas">const f = obj.method; f()</tspan> loses obj.</text>
+</svg></figure>
+<table><tr><th></th><th>Calls now?</th><th>Arguments</th></tr>
+<tr><td><code>fn.call(obj, a, b)</code></td><td>yes</td><td>listed one by one</td></tr>
+<tr><td><code>fn.apply(obj, [a, b])</code></td><td>yes</td><td>as an array</td></tr>
+<tr><td><code>fn.bind(obj, a)</code></td><td>no: returns a new function</td><td>pre-filled (partial application)</td></tr></table>
+<h3>Examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>const user = {
+  name: 'Ashish',
+  greet() { return 'Hi ' + this.name; },
+};
+user.greet();          <span class="c">// 'Hi Ashish': implicit, the object left of the dot</span>
+const g = user.greet;
+g();                   <span class="c">// 'Hi undefined' (TypeError in strict mode)</span>
+setTimeout(user.greet, 0); <span class="c">// same loss: passed as a plain function</span></code></pre>
+<p><code>this</code> is decided at <b>call time</b> by what's left of the dot. Taking the method out of the object loses it.</p></div>
+<div class="ex"><pre><code>setTimeout(user.greet.bind(user), 0);    <span class="c">// fix 1: bind</span>
+setTimeout(() =&gt; user.greet(), 0);       <span class="c">// fix 2: arrow wrapper</span></code></pre>
+<p>Both call it with <code>user</code> as <code>this</code>. <code>bind</code> fixes the object now; the arrow looks up <code>user</code> only when it runs.</p></div>
+<div class="ex"><pre><code>const timer = {
+  secs: 0,
+  start() {
+    setInterval(function () { this.secs++; }, 1000); <span class="c">// ❌ this = window/undefined</span>
+    setInterval(() =&gt; { this.secs++; }, 1000);       <span class="c">// ✅ arrow uses start's this</span>
+  },
+};</code></pre>
+<p>This is the main reason arrows exist: a callback inside a method keeps the method's <code>this</code>.</p></div>
+<div class="ex"><pre><code>function intro(greeting, punct) {
+  return greeting + ', ' + this.name + punct;
+}
+const p = { name: 'Riya' };
+intro.call(p, 'Hello', '!');    <span class="c">// 'Hello, Riya!'</span>
+intro.apply(p, ['Hey', '?']);   <span class="c">// 'Hey, Riya?'</span>
+const hi = intro.bind(p, 'Hi');
+hi('.');                        <span class="c">// 'Hi, Riya.': partial application</span>
+Math.max.apply(null, [3, 9, 2]); <span class="c">// 9 (today: Math.max(...arr))</span></code></pre>
+<p>Memory trick: <b>c</b>all takes <b>c</b>ommas, <b>a</b>pply takes an <b>a</b>rray, <b>b</b>ind calls it <b>b</b>ack later.</p></div>
+<div class="ex"><pre><code>function Person(name) { this.name = name; }
+const a = new Person('A');  <span class="c">// this = a brand-new object</span>
+const b = Person('B');      <span class="c">// forgot new: this = window (sloppy mode), so it leaks a global</span></code></pre>
+<p><code>new</code> creates an empty object, links its prototype, runs the function with <code>this</code> set to that object, and returns it.</p></div>
+<div class="ex"><pre><code>const obj = { name: 'X', arrow: () =&gt; this.name };
+obj.arrow();                   <span class="c">// undefined</span>
+obj.arrow.call({ name: 'Y' }); <span class="c">// still undefined: an arrow can't be rebound</span></code></pre>
+<p>An object literal doesn't create a scope, so the arrow takes <code>this</code> from the module. Don't write methods that use <code>this</code> as arrows.</p></div>
+</div>
+
+<!-- 4 -->
+<h2 id="proto">4. Prototypes and inheritance</h2>
+<figure>
+<svg viewBox="0 0 960 200" role="img" aria-label="Prototype chain lookup">
+  <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g font-size="13" text-anchor="middle">
+  <rect x="20" y="50" width="190" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="115" y="78" font-weight="700">dog</text><text x="115" y="102">name: "Rex"</text><text x="115" y="124" font-size="11">own properties</text>
+  <rect x="270" y="50" width="190" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="365" y="78" font-weight="700">Dog.prototype</text><text x="365" y="102">bark()</text>
+  <rect x="520" y="50" width="190" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="615" y="78" font-weight="700">Animal.prototype</text><text x="615" y="102">eat()</text>
+  <rect x="770" y="50" width="170" height="90" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="855" y="78" font-weight="700">Object.prototype</text><text x="855" y="102">toString() …</text><text x="855" y="124" font-size="11">→ null</text></g>
+  <g stroke="#64748b" stroke-width="2" marker-end="url(#m2)"><path id="p1" d="M210,95H268"/><path id="p2" d="M460,95H518"/><path id="p3" d="M710,95H768"/></g>
+  <g font-size="11" fill="#6b7280" text-anchor="middle"><text x="240" y="85">[[Prototype]]</text><text x="490" y="85">[[Prototype]]</text><text x="740" y="85">[[Prototype]]</text></g>
+  <text x="20" y="30" font-family="Consolas" font-size="14">dog.eat()  → not on dog → not on Dog.prototype → found on Animal.prototype ✓</text>
+  <circle r="8" fill="#f59e0b"><animateMotion dur="4s" repeatCount="indefinite" path="M115,160 H365 H615" keyPoints="0;0.5;1;1" keyTimes="0;0.35;0.7;1"/></circle>
+  <text x="480" y="190" text-anchor="middle" font-size="12" fill="#6b7280"><tspan font-family="Consolas">class Dog extends Animal</tspan> is syntax sugar over exactly this chain.</text>
+</svg></figure>
+<p><b>In one line:</b> every object has a hidden link (<code>[[Prototype]]</code>, shown as <code>__proto__</code>) to another object. A property lookup walks that chain until it finds the property or reaches <code>null</code>. <code>Fn.prototype</code> is the object that <code>new Fn()</code> instances link to.</p>
+<div class="grid2">
+<div class="ex"><pre><code>function Animal(name) { this.name = name; }
+Animal.prototype.eat = function () { return this.name + ' eats'; };
+
+function Dog(name) { Animal.call(this, name); }   <span class="c">// inherit own props</span>
+Dog.prototype = Object.create(Animal.prototype); <span class="c">// inherit methods</span>
+Dog.prototype.constructor = Dog;
+Dog.prototype.bark = function () { return 'Woof'; };
+
+const d = new Dog('Rex');
+d.eat();  <span class="c">// 'Rex eats': found on Animal.prototype</span></code></pre>
+<p>The pre-class way. Interviewers ask for it to check you know what <code>extends</code> does underneath.</p></div>
+<div class="ex"><pre><code>class Animal {
+  constructor(name) { this.name = name; }
+  eat() { return this.name + ' eats'; }
+}
+class Dog extends Animal {
+  constructor(name) { super(name); }   <span class="c">// must call super before using this</span>
+  bark() { return 'Woof'; }
+}
+Object.getPrototypeOf(Dog.prototype) === Animal.prototype; <span class="c">// true</span></code></pre>
+<p>The same chain with nicer syntax. Methods live on the prototype, so every instance shares one copy.</p></div>
+<div class="ex"><pre><code>const d = new Dog('Rex');
+d.hasOwnProperty('name');  <span class="c">// true: on the object itself</span>
+d.hasOwnProperty('bark');  <span class="c">// false: on the prototype</span>
+'bark' in d;               <span class="c">// true: in checks the whole chain</span>
+d instanceof Animal;       <span class="c">// true: Animal.prototype is in d's chain</span></code></pre>
+<p><code>hasOwnProperty</code> checks only the object's own properties. <code>in</code> and <code>instanceof</code> walk the whole chain.</p></div>
+<div class="ex"><pre><code>const base = { greet() { return 'hi ' + this.n; } };
+const o = Object.create(base);
+o.n = 1;
+o.greet(); <span class="c">// 'hi 1'</span>
+o.greet = () =&gt; 'own';  <span class="c">// shadows the prototype's greet</span></code></pre>
+<p><code>Object.create(proto)</code> makes an object whose prototype is <code>proto</code>. Assigning a property always writes to the object itself, never to the prototype.</p></div>
+</div>
+
+<!-- 5 -->
+<h2 id="loop">5. The event loop (animated)</h2>
+<div class="grid2">
+<figure style="margin:0">
+<svg viewBox="0 0 520 360" role="img" aria-label="Event loop: call stack, microtask queue, macrotask queue">
+  <rect x="20" y="20" width="200" height="230" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="120" y="44" text-anchor="middle" font-weight="700">Call stack</text>
+  <rect x="270" y="20" width="230" height="100" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="385" y="44" text-anchor="middle" font-weight="700">Microtask queue</text><text x="385" y="62" text-anchor="middle" font-size="11">Promise.then, queueMicrotask</text>
+  <rect x="270" y="150" width="230" height="100" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="385" y="174" text-anchor="middle" font-weight="700">Macrotask queue</text><text x="385" y="192" text-anchor="middle" font-size="11">setTimeout, events, I/O</text>
+  <g font-family="Consolas" font-size="13" text-anchor="middle">
+   <g><rect x="40" y="200" width="160" height="32" rx="6" fill="#2563eb"/><text x="120" y="221" fill="#fff">log('A')</text><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.15;.16;1" dur="12s" repeatCount="indefinite"/></g>
+   <g opacity="0"><rect x="290" y="200" width="190" height="32" rx="6" fill="#ea580c"/><text x="385" y="221" fill="#fff">timeout → log('D')</text>
+     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.16;.17;.82;.83;1" dur="12s" repeatCount="indefinite"/></g>
+   <g opacity="0"><rect x="290" y="72" width="190" height="32" rx="6" fill="#16a34a"/><text x="385" y="93" fill="#fff">then → log('C')</text>
+     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.33;.34;.65;.66;1" dur="12s" repeatCount="indefinite"/></g>
+   <g opacity="0"><rect x="40" y="200" width="160" height="32" rx="6" fill="#2563eb"/><text x="120" y="221" fill="#fff">log('B')</text>
+     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.5;.51;.65;.66;1" dur="12s" repeatCount="indefinite"/></g>
+   <g opacity="0"><rect x="40" y="200" width="160" height="32" rx="6" fill="#16a34a"/><text x="120" y="221" fill="#fff">log('C')</text>
+     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.66;.67;.82;.83;1" dur="12s" repeatCount="indefinite"/></g>
+   <g opacity="0"><rect x="40" y="200" width="160" height="32" rx="6" fill="#ea580c"/><text x="120" y="221" fill="#fff">log('D')</text>
+     <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.83;.84;1" dur="12s" repeatCount="indefinite"/></g></g>
+  <text x="20" y="290" font-weight="700">Console:</text>
+  <g font-family="Consolas" font-size="16" font-weight="700">
+   <text x="110" y="290">A<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.1;.11;1" dur="12s" repeatCount="indefinite"/></text>
+   <text x="140" y="290">B<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.6;.61;1" dur="12s" repeatCount="indefinite"/></text>
+   <text x="170" y="290">C<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.76;.77;1" dur="12s" repeatCount="indefinite"/></text>
+   <text x="200" y="290">D<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.92;.93;1" dur="12s" repeatCount="indefinite"/></text></g>
+  <text x="20" y="335" font-size="12" fill="#6b7280">Loop: run the stack until empty → drain ALL microtasks → render if needed → take ONE macrotask → repeat</text>
+</svg></figure>
+<div>
+<pre><code>console.log(<span class="s">'A'</span>);
+setTimeout(() =&gt; console.log(<span class="s">'D'</span>), <span class="s">0</span>);
+Promise.resolve().then(() =&gt; console.log(<span class="s">'C'</span>));
+console.log(<span class="s">'B'</span>);
+<span class="c">// A B C D</span></code></pre>
+<ol class="el">
+<li><code>log('A')</code> runs on the stack and prints A.</li>
+<li><code>setTimeout</code> puts its callback in the <b>macrotask</b> queue, even with 0 ms.</li>
+<li><code>.then</code> puts its callback in the <b>microtask</b> queue.</li>
+<li><code>log('B')</code> runs and prints B. The stack is now empty.</li>
+<li>All microtasks are drained before any macrotask, so C prints.</li>
+<li>Only then is the next macrotask taken, and D prints.</li>
+</ol>
+<div class="card warn"><code>await x</code> = "the rest of this function is a microtask". Code before the first <code>await</code> runs synchronously.</div>
+</div></div>
+<h3>More ordering examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>setTimeout(() =&gt; console.log('t1'));
+Promise.resolve().then(() =&gt; {
+  console.log('p1');
+  setTimeout(() =&gt; console.log('t2'));
+  Promise.resolve().then(() =&gt; console.log('p2'));
+});
+<span class="c">// p1 p2 t1 t2</span></code></pre>
+<p>A microtask queued <b>while</b> the queue is being drained still runs before any timeout. <code>t2</code> joins the back of the macrotask queue, behind <code>t1</code>.</p></div>
+<div class="ex"><pre><code>async function a() {
+  console.log(1);
+  await b();
+  console.log(4);
+}
+async function b() { console.log(2); }
+a();
+console.log(3);
+<span class="c">// 1 2 3 4</span></code></pre>
+<p><code>b()</code> runs right away and prints 2. Only the code <b>after</b> the <code>await</code> is deferred.</p></div>
+<div class="ex"><pre><code>new Promise((res) =&gt; {
+  console.log('executor');   <span class="c">// runs immediately (sync)</span>
+  res();
+}).then(() =&gt; console.log('then'));
+console.log('after');
+<span class="c">// executor after then</span></code></pre>
+<p>The function passed to <code>new Promise</code> runs immediately. Only the <code>.then</code> callbacks are async.</p></div>
+<div class="ex"><pre><code>button.onclick = () =&gt; {
+  const start = Date.now();
+  while (Date.now() - start &lt; 3000) {}  <span class="c">// 3 s busy loop</span>
+};</code></pre>
+<p>There's one thread. While the stack is busy nothing else runs: no clicks, no rendering, no timers. That's why heavy work is split into chunks or moved to a Web Worker.</p></div>
+</div>
+
+<!-- 6 -->
+<h2 id="promise">6. Promises &amp; async/await</h2>
+<figure>
+<svg viewBox="0 0 960 170" role="img" aria-label="Promise states pending to fulfilled or rejected">
+  <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <rect x="60" y="55" width="200" height="60" rx="30" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/><text x="160" y="90" text-anchor="middle" font-weight="700">pending</text>
+  <rect x="460" y="10" width="220" height="56" rx="28" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="570" y="35" text-anchor="middle" font-weight="700">fulfilled</text><text x="570" y="54" text-anchor="middle" font-size="12">→ .then(value)</text>
+  <rect x="460" y="104" width="220" height="56" rx="28" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="570" y="129" text-anchor="middle" font-weight="700">rejected</text><text x="570" y="148" text-anchor="middle" font-size="12">→ .catch(err)</text>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m3)"><path id="q1" d="M260,80 C360,80 380,40 458,38"/><path id="q2" d="M260,90 C360,90 380,132 458,132"/></g>
+  <g font-size="12"><text x="300" y="50">resolve(v)</text><text x="300" y="130">reject(e) / throw</text></g>
+  <circle r="8" fill="#16a34a"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.35;1"><mpath href="#q1"/></animateMotion></circle>
+  <circle r="8" fill="#dc2626"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.5;.85;1"><mpath href="#q2"/></animateMotion></circle>
+  <text x="820" y="90" text-anchor="middle" font-size="13">settles once;</text><text x="820" y="110" text-anchor="middle" font-size="13">never changes again</text>
+</svg></figure>
+<table><tr><th>Combinator</th><th>Resolves when</th><th>Rejects when</th></tr>
+<tr><td><code>Promise.all</code></td><td>all fulfil, giving an array of values in input order</td><td>the <b>first</b> rejection (fail-fast)</td></tr>
+<tr><td><code>Promise.allSettled</code></td><td>all settle, giving <code>{status, value|reason}</code></td><td>never</td></tr>
+<tr><td><code>Promise.race</code></td><td>the first to settle fulfils</td><td>the first to settle rejects</td></tr>
+<tr><td><code>Promise.any</code></td><td>the first to fulfil</td><td>all reject, with an <code>AggregateError</code></td></tr></table>
+<pre><code><span class="k">async function</span> load() {
+  <span class="k">try</span> {
+    <span class="k">const</span> [user, accounts] = <span class="k">await</span> Promise.all([getUser(), getAccounts()]); <span class="c">// parallel, not sequential</span>
+  } <span class="k">catch</span> (e) { showError(e); }
+}
+<span class="c">// cancel stale fetches (e.g. autocomplete, React effect cleanup)</span>
+<span class="k">const</span> ctrl = <span class="k">new</span> AbortController();
+fetch(url, { signal: ctrl.signal });  ctrl.abort();</code></pre>
+<h3>Examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>const sleep = (ms) =&gt; new Promise((res) =&gt; setTimeout(res, ms));
+await sleep(500);</code></pre>
+<p>Wrapping a callback API in a Promise ("promisify"). The one-liner asked most often.</p></div>
+<div class="ex"><pre><code>fetchUser()
+  .then((u) =&gt; { fetchOrders(u.id); })     <span class="c">// ❌ no return</span>
+  .then((orders) =&gt; console.log(orders));  <span class="c">// undefined</span>
+
+fetchUser()
+  .then((u) =&gt; fetchOrders(u.id))          <span class="c">// ✅ returns the promise</span>
+  .then((orders) =&gt; console.log(orders));</code></pre>
+<p>Each <code>.then</code> receives what the previous one <b>returned</b>. Forget the return and the chain doesn't wait.</p></div>
+<div class="ex"><pre><code><span class="c">// sequential: ~2 s</span>
+const a = await getA();  <span class="c">// 1 s</span>
+const b = await getB();  <span class="c">// 1 s</span>
+<span class="c">// parallel: ~1 s</span>
+const [a2, b2] = await Promise.all([getA(), getB()]);</code></pre>
+<p>Only await one after the other when the second call needs the first one's result.</p></div>
+<div class="ex"><pre><code>async function retry(fn, tries = 3, delay = 300) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (tries &lt;= 1) throw e;
+    await sleep(delay);
+    return retry(fn, tries - 1, delay * 2);  <span class="c">// exponential backoff</span>
+  }
+}</code></pre>
+<p>A common follow-up question. It needs <code>return await</code> inside the <code>try</code>; a plain <code>return</code> would let a rejection skip the <code>catch</code>.</p></div>
+<div class="ex"><pre><code>[1, 2, 3].forEach(async (id) =&gt; { await save(id); });
+console.log('done');   <span class="c">// prints BEFORE any save finishes</span>
+
+for (const id of [1, 2, 3]) await save(id);           <span class="c">// sequential</span>
+await Promise.all([1, 2, 3].map((id) =&gt; save(id)));   <span class="c">// parallel</span></code></pre>
+<p><code>forEach</code> ignores the promises the callback returns. Use <code>for…of</code> or <code>Promise.all</code> with <code>map</code>.</p></div>
+<div class="ex"><pre><code>const timeout = (p, ms) =&gt;
+  Promise.race([p, new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(new Error('timeout')), ms))]);
+await timeout(fetch('/api'), 5000);</code></pre>
+<p>A real use for <code>Promise.race</code>: whichever settles first wins.</p></div>
+</div>
+
+<!-- 7 -->
+<h2 id="debounce">7. Debounce vs throttle (animated)</h2>
+<figure>
+<svg viewBox="0 0 960 270" role="img" aria-label="Keystroke events with debounce firing once after pause and throttle firing at fixed intervals">
+  <g font-weight="700" font-size="14"><text x="20" y="55">Events</text><text x="20" y="145">Debounce</text><text x="20" y="235">Throttle</text></g>
+  <g stroke="#cbd5e1"><path d="M140,50H940M140,140H940M140,230H940"/></g>
+  <g fill="#2563eb">
+   <circle cx="170" cy="50" r="7"/><circle cx="210" cy="50" r="7"/><circle cx="240" cy="50" r="7"/><circle cx="280" cy="50" r="7"/><circle cx="310" cy="50" r="7"/><circle cx="350" cy="50" r="7"/><circle cx="380" cy="50" r="7"/>
+   <circle cx="600" cy="50" r="7"/><circle cx="630" cy="50" r="7"/><circle cx="670" cy="50" r="7"/><circle cx="700" cy="50" r="7"/></g>
+  <text x="490" y="30" text-anchor="middle" font-size="12" fill="#6b7280">user pauses</text>
+  <rect x="380" y="128" width="150" height="24" rx="4" fill="#fde68a" opacity=".6"/><text x="455" y="122" text-anchor="middle" font-size="11">wait 300 ms of silence</text>
+  <circle cx="530" cy="140" r="10" fill="#16a34a" class="pulse"/><rect x="700" y="128" width="150" height="24" rx="4" fill="#fde68a" opacity=".6"/><circle cx="850" cy="140" r="10" fill="#16a34a" class="pulse"/>
+  <text x="560" y="175" font-size="12" fill="#6b7280">fires once after the burst ends. Use for search-as-you-type and autosave.</text>
+  <g fill="#16a34a"><circle cx="170" cy="230" r="10"/><circle cx="280" cy="230" r="10"/><circle cx="380" cy="230" r="10"/><circle cx="600" cy="230" r="10"/><circle cx="700" cy="230" r="10"/></g>
+  <g fill="#fde68a" opacity=".6"><rect x="170" y="218" width="100" height="24"/><rect x="280" y="218" width="100" height="24"/><rect x="380" y="218" width="100" height="24"/><rect x="600" y="218" width="100" height="24"/><rect x="700" y="218" width="100" height="24"/></g>
+  <text x="560" y="265" font-size="12" fill="#6b7280">at most once per 100 ms. Use for scroll, resize, mousemove.</text>
+  <rect x="140" y="20" width="3" height="230" fill="#dc2626"><animate attributeName="x" values="140;940" dur="6s" repeatCount="indefinite"/></rect>
+</svg></figure>
+<div class="grid2">
+<pre><code><span class="c">// debounce (from the repo, with `this` fixed)</span>
+<span class="k">function</span> debounce(fn, ms) {
+  <span class="k">let</span> timer;
+  <span class="k">return function</span> (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(<span class="k">this</span>, args), ms);
+  };
+}</code></pre>
+<pre><code><span class="c">// throttle, leading edge (from the repo)</span>
+<span class="k">function</span> throttle(fn, ms) {
+  <span class="k">let</span> ready = <span class="k">true</span>;
+  <span class="k">return function</span> (...args) {
+    <span class="k">if</span> (!ready) <span class="k">return</span>;
+    ready = <span class="k">false</span>;
+    fn.apply(<span class="k">this</span>, args);
+    setTimeout(() =&gt; (ready = <span class="k">true</span>), ms);
+  };
+}</code></pre></div>
+<div class="grid2">
+<div class="ex"><pre><code>const search = debounce((q) =&gt; fetch('/api?q=' + q), 300);
+input.addEventListener('input', (e) =&gt; search(e.target.value));
+<span class="c">// typing "react" fast → 1 request for "react", not 5</span></code></pre>
+<p><b>Debounce</b> means "wait until they stop": every new event restarts the timer.</p></div>
+<div class="ex"><pre><code>const onScroll = throttle(() =&gt; {
+  if (nearBottom()) loadMore();
+}, 200);
+window.addEventListener('scroll', onScroll);
+<span class="c">// scrolling for 3 s → ~15 checks, not hundreds</span></code></pre>
+<p><b>Throttle</b> means "at most once every N ms": it keeps firing at a steady rate while the activity goes on.</p></div>
+</div>
+<div class="card key"><b>One-liner to say:</b> use debounce when only the final value matters (search box, autosave, end of a resize). Use throttle when you need regular updates during the activity (scroll position, drag, mousemove, analytics).</div>
+
+<!-- 8 -->
+<h2 id="events">8. DOM events: capture, target, bubble, delegation</h2>
+<figure>
+<svg viewBox="0 0 960 260" role="img" aria-label="Event travels down in capture phase and up in bubble phase">
+  <g font-size="14" text-anchor="middle" font-weight="700">
+  <rect x="330" y="15" width="300" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="480" y="41">document</text>
+  <rect x="330" y="75" width="300" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="480" y="101">ul#list  (1 listener here)</text>
+  <rect x="330" y="135" width="300" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="480" y="161">li</text>
+  <rect x="330" y="195" width="300" height="40" rx="8" fill="#fde68a" stroke="#ca8a04" stroke-width="2"/><text x="480" y="221">button (target, clicked)</text></g>
+  <path d="M300,35V215" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/><text x="290" y="130" text-anchor="end" font-size="13" fill="#7c3aed">① capture ↓</text>
+  <path d="M660,215V35" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 4"/><text x="670" y="130" font-size="13" fill="#16a34a">③ bubble ↑ (default)</text>
+  <circle r="9" fill="#7c3aed"><animateMotion dur="5s" repeatCount="indefinite" path="M300,35 V215" keyPoints="0;1;1" keyTimes="0;.4;1"/></circle>
+  <circle r="9" fill="#16a34a"><animateMotion dur="5s" repeatCount="indefinite" path="M660,215 V35" keyPoints="0;0;1;1" keyTimes="0;.5;.9;1"/></circle>
+  <text x="480" y="255" text-anchor="middle" font-size="12">② target phase. <tspan font-family="Consolas">stopPropagation()</tspan> stops the trip; <tspan font-family="Consolas">preventDefault()</tspan> stops the browser's default action (form submit, link).</text>
+</svg></figure>
+<pre><code><span class="c">// Delegation: one listener on the parent handles every (even future) child</span>
+list.addEventListener(<span class="s">'click'</span>, (e) =&gt; {
+  <span class="k">const</span> btn = e.target.closest(<span class="s">'button[data-id]'</span>);
+  <span class="k">if</span> (btn) remove(btn.dataset.id);
+});</code></pre>
+<div class="grid2">
+<div class="ex"><pre><code>&lt;div id="outer"&gt;&lt;button id="btn"&gt;Go&lt;/button&gt;&lt;/div&gt;
+
+outer.addEventListener('click', () =&gt; log('outer bubble'));
+outer.addEventListener('click', () =&gt; log('outer capture'), true);
+btn.addEventListener('click', () =&gt; log('button'));
+<span class="c">// click button → outer capture, button, outer bubble</span></code></pre>
+<p>The third argument <code>true</code> (or <code>{ capture: true }</code>) listens on the way <b>down</b>.</p></div>
+<div class="ex"><pre><code>list.addEventListener('click', (e) =&gt; {
+  e.target;         <span class="c">// the element actually clicked (maybe a &lt;span&gt; inside the button)</span>
+  e.currentTarget;  <span class="c">// always list: where the listener is attached</span>
+});</code></pre>
+<p>That's why delegation uses <code>e.target.closest(...)</code>: the target may be a child of the element you care about.</p></div>
+<div class="ex"><pre><code>form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();  <span class="c">// no page reload; handle it with fetch</span>
+});
+modal.addEventListener('click', (e) =&gt; e.stopPropagation()); <span class="c">// the backdrop won't see it</span></code></pre>
+<p><code>preventDefault</code> cancels the browser's own action. <code>stopPropagation</code> stops listeners further up the tree.</p></div>
+<div class="ex"><pre><code>el.addEventListener('click', fn, { once: true });         <span class="c">// removed after 1 call</span>
+window.addEventListener('scroll', fn, { passive: true }); <span class="c">// promises no preventDefault → smoother scroll</span>
+el.removeEventListener('click', fn); <span class="c">// must be the SAME function reference</span></code></pre>
+<p>Passing an inline arrow to <code>removeEventListener</code> does nothing, because it's a different function.</p></div>
+</div>
+
+<!-- 9 -->
+<h2 id="types">9. Types, equality and copies</h2>
+<div class="grid2">
+<div class="card"><b>Primitives</b> (string, number, boolean, null, undefined, bigint, symbol) are copied by value. <b>Objects, arrays and functions</b> are copied by reference. <code>===</code> compares without coercion; <code>==</code> coerces (<code>0 == ''</code> is true). Falsy values: <code>false 0 -0 0n '' null undefined NaN</code>. <code>NaN !== NaN</code>, so use <code>Number.isNaN</code>.</div>
+<div class="card"><b>Copies:</b> spread or <code>Object.assign</code> copy only one level (shallow). <code>structuredClone(obj)</code> copies deeply (Dates, Maps, cycles OK; functions and DOM nodes not). <code>JSON.parse(JSON.stringify())</code> drops undefined and functions, and turns Dates into strings. <code>??</code> only falls back on null/undefined; <code>||</code> falls back on any falsy value.</div>
+</div>
+<table><tr><th>Expression</th><th>Result</th><th>Why (one line)</th></tr>
+<tr><td><code>'5' + 3</code></td><td><code>'53'</code></td><td><code>+</code> with a string joins strings.</td></tr>
+<tr><td><code>'5' - 3</code></td><td><code>2</code></td><td><code>-</code> only does maths, so the string becomes a number.</td></tr>
+<tr><td><code>null == undefined</code></td><td><code>true</code></td><td>Special rule: these two are loosely equal to each other and to nothing else.</td></tr>
+<tr><td><code>null == 0</code></td><td><code>false</code></td><td><code>==</code> doesn't convert <code>null</code> to 0…</td></tr>
+<tr><td><code>null &gt;= 0</code></td><td><code>true</code></td><td>…but <code>&gt;=</code> does.</td></tr>
+<tr><td><code>[] == false</code></td><td><code>true</code></td><td><code>[]</code> becomes <code>''</code>, then <code>0</code>; <code>false</code> becomes <code>0</code>.</td></tr>
+<tr><td><code>!![]</code></td><td><code>true</code></td><td>Every object is truthy, even an empty one.</td></tr>
+<tr><td><code>0.1 + 0.2 === 0.3</code></td><td><code>false</code></td><td>Binary floating point. Compare with <code>Math.abs(a - b) &lt; Number.EPSILON</code>, and keep money in integer paise.</td></tr>
+<tr><td><code>typeof []</code></td><td><code>'object'</code></td><td>Use <code>Array.isArray</code>.</td></tr>
+<tr><td><code>0 || 'default'</code> vs <code>0 ?? 'default'</code></td><td><code>'default'</code> vs <code>0</code></td><td><code>??</code> keeps valid zeros and empty strings.</td></tr>
+</table>
+<div class="grid2">
+<div class="ex"><pre><code>const a = { user: { name: 'A' } };
+const b = { ...a };
+b.user.name = 'B';
+a.user.name;  <span class="c">// 'B': the shallow copy shares nested objects</span>
+
+const c = structuredClone(a);
+c.user.name = 'C';
+a.user.name;  <span class="c">// still 'B'</span></code></pre>
+<p>Spread copies only the top level. Nested objects are still shared references.</p></div>
+<div class="ex"><pre><code><span class="c">// React: this mutation won't re-render</span>
+state.items.push(x);  setState(state);
+<span class="c">// new references at every level that changed</span>
+setState({ ...state, items: [...state.items, x] });</code></pre>
+<p>React compares by reference (<code>Object.is</code>), so the same object means "nothing changed".</p></div>
+</div>
+
+<!-- 10 -->
+<h2 id="poly">10. The repo's polyfills, and the bugs to mention</h2>
+<p class="src">Source: <code>interview-polyfills-helpers/script.js</code> in frontend-lld. A strong interview move: write it, then point out the edge cases yourself.</p>
+<details open><summary><code>Promise.all</code>: the most asked</summary>
+<pre><code>Promise.myAll = <span class="k">function</span> (promises) {
+  <span class="k">return new</span> Promise((resolve, reject) =&gt; {
+    <span class="k">const</span> results = []; <span class="k">let</span> done = <span class="s">0</span>;
+    <span class="k">if</span> (promises.length === <span class="s">0</span>) <span class="k">return</span> resolve(results);   <span class="c">// ← the repo version hangs on []</span>
+    promises.forEach((p, i) =&gt; {
+      Promise.resolve(p).then((v) =&gt; {
+        results[i] = v;                                   <span class="c">// keep input order</span>
+        <span class="k">if</span> (++done === promises.length) resolve(results);
+      }, reject);                                         <span class="c">// first rejection wins</span>
+    });
+  });
+};</code></pre></details>
+<table>
+<tr><th>Repo function</th><th>Bug / edge case to mention</th><th>Fix</th></tr>
+<tr><td><code>Promise.myAll</code>, <code>myAllSettled</code></td><td>An empty array never resolves</td><td><code>if (!promises.length) resolve([])</code></td></tr>
+<tr><td><code>Promise.myAny</code></td><td>Counts with <code>rejected.length</code>, but <code>rejected[index] = err</code> makes a sparse array: if the <b>last</b> promise rejects first, the length already equals n and it rejects too early</td><td>Use a separate counter; reject with <code>new AggregateError(errors)</code></td></tr>
+<tr><td><code>memoize</code></td><td><code>if (cache.get(key))</code> treats cached <code>0</code>, <code>''</code> or <code>false</code> as missing. JSON keys also fail for functions and cyclic objects</td><td><code>if (cache.has(key))</code></td></tr>
+<tr><td><code>debounce</code>/<code>throttle</code></td><td>The returned function is an arrow, so <code>this</code> is the module's, not the caller's (breaks <code>obj.method = debounce(...)</code>)</td><td>Return a regular <code>function</code> (as in section 7). Add <code>cancel()</code> and leading/trailing options</td></tr>
+<tr><td><code>myBind</code></td><td>Returns an arrow, so it breaks when the bound function is called with <code>new</code> and loses the prototype</td><td>Check <code>this instanceof bound</code>; set <code>bound.prototype</code></td></tr>
+<tr><td><code>myReduce</code></td><td>A passed <code>initialValue</code> of <code>null</code> is treated as "no initial value"; an empty array with no initial value should throw a TypeError</td><td>Use <code>arguments.length &gt; 1</code> to detect it</td></tr>
+<tr><td><code>myCall</code></td><td>Primitive <code>thisArg</code> (e.g. a string) can't hold a property</td><td><code>thisArg = Object(thisArg)</code></td></tr>
+</table>
+<details><summary>Also in the repo: once, flat, map, filter, throttleTrailing</summary>
+<pre><code><span class="k">const</span> once = (fn) =&gt; { <span class="k">let</span> done = <span class="k">false</span>, out; <span class="k">return</span> (...a) =&gt; done ? out : (done = <span class="k">true</span>, out = fn(...a)); };
+
+Array.prototype.myFlat = <span class="k">function</span> (depth = <span class="s">1</span>) {
+  <span class="k">return this</span>.reduce((acc, x) =&gt;
+    Array.isArray(x) &amp;&amp; depth &gt; <span class="s">0</span> ? acc.concat(x.myFlat(depth - <span class="s">1</span>)) : acc.concat([x]), []);
+};
+
+Array.prototype.myMap = <span class="k">function</span> (fn, thisArg) {
+  <span class="k">const</span> out = [];
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="s">0</span>; i &lt; <span class="k">this</span>.length; i++) out[i] = fn.call(thisArg, <span class="k">this</span>[i], i, <span class="k">this</span>);
+  <span class="k">return</span> out;
+};
+<span class="c">// throttleTrailing: remembers the LAST args and fires them at the end of the window</span></code></pre></details>
+
+<!-- 11 -->
+<h2 id="render">11. React: render cycle &amp; hooks</h2>
+<figure>
+<svg viewBox="0 0 960 220" role="img" aria-label="React state change triggers render, commit, then effects">
+  <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <g text-anchor="middle" font-size="13">
+  <rect x="20" y="40" width="170" height="80" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/><text x="105" y="72" font-weight="700">Trigger</text><text x="105" y="94">setState / props / context</text>
+  <rect x="250" y="40" width="190" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="345" y="72" font-weight="700">Render</text><text x="345" y="94">call component → new JSX</text><text x="345" y="110" font-size="11">pure; no DOM work</text>
+  <rect x="500" y="40" width="190" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="595" y="72" font-weight="700">Reconcile + Commit</text><text x="595" y="94">diff vs previous tree</text><text x="595" y="110" font-size="11">apply minimal DOM changes</text>
+  <rect x="750" y="40" width="190" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="845" y="72" font-weight="700">Effects</text><text x="845" y="94">useLayoutEffect, then paint</text><text x="845" y="110" font-size="11">then useEffect (cleanup first)</text></g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#m4)"><path id="w1" d="M190,80H248"/><path id="w2" d="M440,80H498"/><path id="w3" d="M690,80H748"/><path id="w4" d="M845,120 C845,190 105,190 105,122"/></g>
+  <text x="480" y="205" text-anchor="middle" font-size="12" fill="#6b7280">an effect may set state → a new cycle (missing deps or setting state unconditionally = infinite loop)</text>
+  <g fill="#f59e0b"><circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.12;1"><mpath href="#w1"/></animateMotion></circle>
+  <circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.15;.27;1"><mpath href="#w2"/></animateMotion></circle>
+  <circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.3;.42;1"><mpath href="#w3"/></animateMotion></circle>
+  <circle r="7" fill="#16a34a"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.5;.9;1"><mpath href="#w4"/></animateMotion></circle></g>
+</svg></figure>
+<table><tr><th>Hook</th><th>Remember</th></tr>
+<tr><td><code>useState</code></td><td>Updates are batched (React 18+, everywhere, including timeouts). Use the updater form <code>set(prev =&gt; …)</code> when the next value depends on the previous one.</td></tr>
+<tr><td><code>useEffect</code></td><td>Runs after paint. Dependencies decide re-runs, and the cleanup runs before the next run and on unmount (abort fetches, remove listeners, clear timers). StrictMode runs mount, unmount, mount in dev to expose missing cleanup.</td></tr>
+<tr><td><code>useLayoutEffect</code></td><td>Runs before paint. Use it to measure the DOM (tooltip and dropdown positioning) without flicker.</td></tr>
+<tr><td><code>useRef</code></td><td>A mutable box; changing it doesn't re-render. Holds DOM nodes, timers and the latest value (fixes stale closures).</td></tr>
+<tr><td><code>useMemo</code> / <code>useCallback</code></td><td>Cache a value or function between renders. Only useful for expensive work, or with <code>React.memo</code> children and effect dependencies.</td></tr>
+<tr><td><code>useReducer</code></td><td>Complex state with several actions (form wizards).</td></tr>
+<tr><td><code>useContext</code></td><td>Every consumer re-renders when the value changes, so memoize the value or split contexts.</td></tr>
+<tr><td>Custom hooks</td><td>Reuse logic, not state: <code>useDebounce</code>, <code>useFetch</code>, <code>useLocalStorage</code> (it's in the repo).</td></tr></table>
+<h3>Examples</h3>
+<div class="grid2">
+<div class="ex"><pre><code>useEffect(() =&gt; { ... });          <span class="c">// after EVERY render</span>
+useEffect(() =&gt; { ... }, []);      <span class="c">// once, after mount</span>
+useEffect(() =&gt; { ... }, [id]);    <span class="c">// after mount + whenever id changes</span></code></pre>
+<p>The array means "re-run when these values change". Leave out a value the effect reads and it works with stale data.</p></div>
+<div class="ex"><pre><code>useEffect(() =&gt; {
+  const onResize = () =&gt; setW(window.innerWidth);
+  window.addEventListener('resize', onResize);
+  return () =&gt; window.removeEventListener('resize', onResize);
+}, []);</code></pre>
+<p>The cleanup undoes the setup. Without it, every remount adds another listener.</p></div>
+<div class="ex"><pre><code>const inputRef = useRef(null);
+useEffect(() =&gt; inputRef.current.focus(), []);
+return &lt;input ref={inputRef} /&gt;;
+
+const renders = useRef(0);
+renders.current++;   <span class="c">// counts renders without causing one</span></code></pre>
+<p><code>useRef</code> holds a DOM node, or any value that survives renders without causing one.</p></div>
+<div class="ex"><pre><code>const visible = useMemo(
+  () =&gt; rows.filter((r) =&gt; r.name.includes(q)).sort(byDate),
+  [rows, q]
+);
+const onSelect = useCallback((id) =&gt; setSel(id), []);</code></pre>
+<p><code>useMemo</code> keeps the filtered list until <code>rows</code> or <code>q</code> change. <code>useCallback</code> keeps <code>onSelect</code> the same function, so a memoized child doesn't re-render.</p></div>
+<div class="ex"><pre><code>const [count, setCount] = useState(0);
+useEffect(() =&gt; {
+  setCount(count + 1);   <span class="c">// ❌ infinite loop: changes count → runs again</span>
+}, [count]);</code></pre>
+<p>An effect that always sets one of its own dependencies runs forever.</p></div>
+<div class="ex"><pre><code>function reducer(state, action) {
+  switch (action.type) {
+    case 'next':  return { ...state, step: state.step + 1 };
+    case 'field': return { ...state, [action.name]: action.value };
+    default:      return state;
+  }
+}
+const [s, dispatch] = useReducer(reducer, { step: 1 });
+dispatch({ type: 'next' });</code></pre>
+<p>Use <code>useReducer</code> when many updates touch the same state. All the transitions sit in one function you can test.</p></div>
+</div>
+<h3>A custom hook: useFetch</h3>
+<pre><code><span class="k">function</span> useFetch(url) {
+  <span class="k">const</span> [state, set] = useState({ data: <span class="k">null</span>, error: <span class="k">null</span>, loading: <span class="k">true</span> });
+  useEffect(() =&gt; {
+    <span class="k">const</span> ctrl = <span class="k">new</span> AbortController();
+    set(s =&gt; ({ ...s, loading: <span class="k">true</span> }));
+    fetch(url, { signal: ctrl.signal })
+      .then(r =&gt; r.ok ? r.json() : Promise.reject(<span class="k">new</span> Error(r.status)))
+      .then(data =&gt; set({ data, error: <span class="k">null</span>, loading: <span class="k">false</span> }))
+      .catch(error =&gt; error.name !== <span class="s">'AbortError'</span> &amp;&amp; set({ data: <span class="k">null</span>, error, loading: <span class="k">false</span> }));
+    <span class="k">return</span> () =&gt; ctrl.abort();        <span class="c">// no race: an old request can't overwrite a newer one</span>
+  }, [url]);
+  <span class="k">return</span> state;
+}</code></pre>
+
+<!-- 12 -->
+<h2 id="stale">12. Stale closures with <code>setTimeout</code> <span style="font-size:14px;color:#6b7280">(from your ChatGPT chat)</span></h2>
+<p>The question from the chat: <i>click this button 3 times quickly. What does the counter show after 1 second?</i></p>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Three timeouts capture counter=0 and set 1 three times, versus functional update producing 3">
+  <text x="20" y="30" font-weight="700" fill="#dc2626">❌ setCounter(counter + 1)</text>
+  <text x="520" y="30" font-weight="700" fill="#16a34a">✅ setCounter(prev =&gt; prev + 1)</text>
+  <g font-family="Consolas" font-size="13">
+   <g><rect x="20" y="50" width="420" height="36" rx="6" fill="#fef2f2"/><text x="30" y="73">click 1 → timeout captures counter = 0</text></g>
+   <g><rect x="20" y="92" width="420" height="36" rx="6" fill="#fef2f2"/><text x="30" y="115">click 2 → timeout captures counter = 0</text></g>
+   <g><rect x="20" y="134" width="420" height="36" rx="6" fill="#fef2f2"/><text x="30" y="157">click 3 → timeout captures counter = 0</text></g>
+   <text x="30" y="200">after 1 s: set(0+1), set(0+1), set(0+1)</text>
+   <g><rect x="520" y="50" width="420" height="36" rx="6" fill="#f0fdf4"/><text x="530" y="73">click 1 → schedules "prev + 1"</text></g>
+   <g><rect x="520" y="92" width="420" height="36" rx="6" fill="#f0fdf4"/><text x="530" y="115">click 2 → schedules "prev + 1"</text></g>
+   <g><rect x="520" y="134" width="420" height="36" rx="6" fill="#f0fdf4"/><text x="530" y="157">click 3 → schedules "prev + 1"</text></g>
+   <text x="530" y="200">after 1 s: 0 → 1 → 2 → 3</text></g>
+  <rect x="120" y="225" width="220" height="56" rx="12" fill="#dc2626"/><text x="230" y="261" text-anchor="middle" fill="#fff" font-size="22" font-weight="700">counter =
+    <tspan>1<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.5;.52;1" dur="5s" repeatCount="indefinite"/></tspan></text>
+  <rect x="620" y="225" width="220" height="56" rx="12" fill="#16a34a"/><text x="730" y="261" text-anchor="middle" fill="#fff" font-size="22" font-weight="700">counter =
+    <tspan>3<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.5;.52;1" dur="5s" repeatCount="indefinite"/></tspan></text>
+</svg></figure>
+<div class="grid2">
+<div class="card bad"><b>Why 1:</b> each render creates a new <code>handleClick</code> that captures <i>that render's</i> <code>counter</code>. All 3 clicks happen before any timeout fires, so every callback holds <code>counter = 0</code>. Closures don't re-read variables later: <code>counter + 1</code> means "the value at the time of that render".</div>
+<div class="card good"><b>Why 3:</b> the updater form doesn't read the closure. React passes the latest queued state as <code>prev</code> and applies the updates in order. Rule: <b>if the next state depends on the previous, use <code>set(prev =&gt; …)</code>.</b> For values you only read in a timer or listener, keep them in a <code>useRef</code>.</div>
+</div>
+<p>Follow-ups the chat offered, and what to answer: <b>unmount</b> (clear timeouts in the effect cleanup; React 18 no longer warns, but it's still wasted work); <b>StrictMode</b> (double-invokes renders and effects in dev, which exposes missing cleanup); <b><code>setInterval</code></b> with stale state is the same bug (use the updater, or a ref + <code>useEffect</code>).</p>
+
+<!-- 13 -->
+<h2 id="portal">13. React portals <span style="font-size:14px;color:#6b7280">(from your ChatGPT chat)</span></h2>
+<figure>
+<svg viewBox="0 0 960 280" role="img" aria-label="React tree vs DOM tree for a portal: event bubbles through React tree">
+  <text x="230" y="25" text-anchor="middle" font-weight="700">React tree (events + context follow THIS)</text>
+  <text x="730" y="25" text-anchor="middle" font-weight="700">DOM tree (where it's painted)</text>
+  <g font-size="13" text-anchor="middle">
+   <rect x="150" y="45" width="160" height="40" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="230" y="70">&lt;App&gt; (Theme=dark)</text>
+   <rect x="150" y="115" width="160" height="40" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="230" y="140">&lt;div onClick&gt;</text>
+   <rect x="150" y="185" width="160" height="40" rx="8" fill="#fde68a" stroke="#ca8a04" stroke-width="2"/><text x="230" y="210">&lt;Modal&gt; (portal)</text>
+   <rect x="640" y="45" width="180" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="730" y="70">&lt;body&gt;</text>
+   <rect x="560" y="115" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="635" y="140">div#root</text>
+   <rect x="740" y="115" width="170" height="40" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="825" y="140">div#modal-root</text>
+   <rect x="740" y="185" width="170" height="40" rx="8" fill="#fde68a" stroke="#ca8a04" stroke-width="2"/><text x="825" y="210">modal DOM</text></g>
+  <g stroke="#94a3b8" stroke-width="2"><path d="M230,85V115M230,155V185M730,85L635,115M730,85L825,115M825,155V185"/></g>
+  <path d="M310,205 C450,250 600,250 740,205" stroke="#ca8a04" stroke-width="2" stroke-dasharray="6 4" fill="none"/><text x="525" y="262" text-anchor="middle" font-size="12" fill="#a16207">createPortal(&lt;Modal/&gt;, modalRoot)</text>
+  <circle r="8" fill="#16a34a"><animateMotion dur="4s" repeatCount="indefinite" path="M120,205 V135" keyPoints="0;1;1" keyTimes="0;.5;1"/></circle>
+  <text x="20" y="175" font-size="12" fill="#16a34a">click</text><text x="20" y="192" font-size="12" fill="#16a34a">bubbles</text><text x="20" y="209" font-size="12" fill="#16a34a">here ↑</text>
+</svg></figure>
+<ul>
+<li><b>What it is:</b> <code>createPortal(children, domNode)</code> renders JSX into a different DOM node but keeps it <b>in the same React tree</b>. State, context and events all still work.</li>
+<li><b>Why:</b> a parent with <code>overflow:hidden</code> clips it, or a parent stacking context (<code>transform</code>, <code>z-index</code>) traps it, so even <code>z-index: 999999</code> fails. A portal at body level escapes both.</li>
+<li><b>Interview point:</b> <b>events bubble through the React tree, not the DOM tree</b>. A click inside the portal triggers the <code>onClick</code> of its React parent. Use <code>e.stopPropagation()</code> on the modal content if the backdrop closes on click.</li>
+<li><b>Context still works:</b> the modal receives <code>ThemeContext = "dark"</code> from its React parent.</li>
+<li><b>Portals vs iframes:</b> a portal shares the JS context, state and React control; an iframe is a separate, isolated context.</li>
+<li><b>Use for:</b> modals, toasts, dropdowns, tooltips, context menus, fullscreen overlays. <b>Don't use for:</b> normal layout, or anything CSS alone can fix.</li>
+</ul>
+
+<!-- 14 -->
+<h2 id="perf">14. Memo, keys, Context vs Redux</h2>
+<div class="grid2">
+<div class="card"><b>Keys:</b> they tell reconciliation which item is which. Use stable IDs. <b>Index keys break</b> when the list is reordered or filtered, because state and input values stick to the wrong row. Changing a <code>key</code> deliberately remounts a component (a reset trick).</div>
+<div class="card"><b><code>React.memo</code></b> skips re-rendering if the props are shallow-equal. That's only useful if the props are stable, so pair it with <code>useCallback</code>/<code>useMemo</code>. Measure with the React Profiler first. Also: code splitting with <code>React.lazy</code> + <code>Suspense</code>, and virtualizing long lists.</div>
+</div>
+<div class="grid2">
+<div class="ex"><pre><code>{todos.map((t, i) =&gt; &lt;Row key={i} todo={t} /&gt;)}   <span class="c">// ❌</span>
+{todos.map((t) =&gt; &lt;Row key={t.id} todo={t} /&gt;)}   <span class="c">// ✅</span></code></pre>
+<p>With index keys, deleting the first todo makes React think row 0 still exists with new text. Row 0's typed input and checkbox state now show on what used to be row 1.</p></div>
+<div class="ex"><pre><code>&lt;ProfileForm key={userId} userId={userId} /&gt;</code></pre>
+<p>Switching users changes the key, so React throws away the old form state and mounts a fresh one. No manual reset effect needed.</p></div>
+<div class="ex"><pre><code>const Row = React.memo(function Row({ item, onClick }) { ... });
+
+&lt;Row item={item} onClick={() =&gt; select(item.id)} /&gt;  <span class="c">// ❌ new fn each render → memo useless</span>
+const onClick = useCallback((id) =&gt; select(id), []);
+&lt;Row item={item} onClick={onClick} /&gt;                <span class="c">// ✅ stable prop</span></code></pre>
+<p><code>React.memo</code> only helps if every prop keeps the same reference between renders.</p></div>
+<div class="ex"><pre><code>&lt;AuthCtx.Provider value={{ user, login }}&gt;  <span class="c">// ❌ new object every render</span>
+
+const value = useMemo(() =&gt; ({ user, login }), [user]);
+&lt;AuthCtx.Provider value={value}&gt;            <span class="c">// ✅</span></code></pre>
+<p>A new context value object re-renders every consumer, even when <code>user</code> didn't change.</p></div>
+</div>
+<table><tr><th></th><th>Context</th><th>Redux Toolkit</th></tr>
+<tr><td>Good for</td><td>Low-frequency global values: theme, user, locale</td><td>Complex, frequently changing shared state; devtools; middleware</td></tr>
+<tr><td>Re-renders</td><td>Every consumer re-renders on any change</td><td>Selectors subscribe to slices, so only the affected parts re-render</td></tr>
+<tr><td>Server data</td><td colspan="2">Use RTK Query or React Query instead of hand-written loading flags in either one</td></tr></table>
+<pre><code><span class="k">const</span> accounts = createSlice({
+  name: <span class="s">'accounts'</span>, initialState: { list: [], status: <span class="s">'idle'</span> },
+  reducers: { renamed(state, a) { state.list.find(x =&gt; x.id === a.payload.id).name = a.payload.name; } }, <span class="c">// Immer: "mutate" safely</span>
+  extraReducers: b =&gt; b
+    .addCase(fetchAccounts.pending,   s =&gt; { s.status = <span class="s">'loading'</span>; })
+    .addCase(fetchAccounts.fulfilled, (s, a) =&gt; { s.status = <span class="s">'idle'</span>; s.list = a.payload; }),
+});
+<span class="k">export const</span> fetchAccounts = createAsyncThunk(<span class="s">'accounts/fetch'</span>, () =&gt; api.get(<span class="s">'/accounts'</span>));</code></pre>
+
+<!-- 15 -->
+<h2 id="lld">15. LLD machine coding (frontend-lld repo)</h2>
+<p>Each folder is a React app. Build it yourself in 30–45 minutes, then compare. For a 60-minute senior round, these four are the most likely asks:</p>
+<table><tr><th>Build</th><th>Repo folder</th><th>What it tests</th></tr>
+<tr><td>Autocomplete / typeahead</td><td><code>interview-suggestiondropdown</code>, <code>-immediate</code></td><td>debounce, aborting stale requests, caching, keyboard ↑↓ Enter Esc, ARIA combobox</td></tr>
+<tr><td>Data table (sort / filter / paginate)</td><td><code>interview-table</code>, <code>-table-2</code>, <code>interview-pagination</code></td><td>derived state with <code>useMemo</code>, controlled inputs, page bounds</td></tr>
+<tr><td>Nested checkboxes</td><td><code>interview-nested-checkbox</code></td><td>tree recursion, the parent indeterminate state, immutable updates</td></tr>
+<tr><td>OTP input</td><td><code>interview-otp</code>, <code>-otp-refs</code></td><td>refs, focus movement, paste handling, backspace</td></tr>
+<tr><td>File explorer</td><td><code>interview-file-explorer</code></td><td>recursive components, add/rename/delete in a tree</td></tr>
+<tr><td>Virtual list</td><td><code>interview-virtual</code></td><td>windowing math: startIndex = scrollTop / rowHeight</td></tr></table>
+<div class="card key"><b>Checklist to say out loud while coding:</b> clarify the requirements, then component and state shape, then the happy path, then loading, empty and error states, then keyboard and ARIA, then edge cases (fast typing, double click, empty input), then what you'd test.</div>
+<h3>Skeleton for the most likely ask: autocomplete</h3>
+<pre><code><span class="k">function</span> Autocomplete() {
+  <span class="k">const</span> [q, setQ] = useState(<span class="s">''</span>);
+  <span class="k">const</span> [items, setItems] = useState([]);
+  <span class="k">const</span> [active, setActive] = useState(-<span class="s">1</span>);
+  <span class="k">const</span> cache = useRef(<span class="k">new</span> Map());
+
+  useEffect(() =&gt; {
+    <span class="k">if</span> (!q.trim()) <span class="k">return</span> setItems([]);
+    <span class="k">if</span> (cache.current.has(q)) <span class="k">return</span> setItems(cache.current.get(q));
+    <span class="k">const</span> ctrl = <span class="k">new</span> AbortController();
+    <span class="k">const</span> t = setTimeout(() =&gt; {
+      fetch(<span class="s">'/api/search?q='</span> + encodeURIComponent(q), { signal: ctrl.signal })
+        .then((r) =&gt; r.json())
+        .then((data) =&gt; { cache.current.set(q, data); setItems(data); setActive(-<span class="s">1</span>); })
+        .catch((e) =&gt; e.name !== <span class="s">'AbortError'</span> &amp;&amp; console.error(e));
+    }, <span class="s">300</span>);                                         <span class="c">// debounce</span>
+    <span class="k">return</span> () =&gt; { clearTimeout(t); ctrl.abort(); }; <span class="c">// cancel the stale timer + request</span>
+  }, [q]);
+
+  <span class="k">const</span> onKeyDown = (e) =&gt; {
+    <span class="k">if</span> (e.key === <span class="s">'ArrowDown'</span>) setActive((i) =&gt; Math.min(i + <span class="s">1</span>, items.length - <span class="s">1</span>));
+    <span class="k">if</span> (e.key === <span class="s">'ArrowUp'</span>) setActive((i) =&gt; Math.max(i - <span class="s">1</span>, <span class="s">0</span>));
+    <span class="k">if</span> (e.key === <span class="s">'Enter'</span> &amp;&amp; active &gt;= <span class="s">0</span>) setQ(items[active].name);
+    <span class="k">if</span> (e.key === <span class="s">'Escape'</span>) setItems([]);
+  };
+
+  <span class="k">return</span> (
+    &lt;div&gt;
+      &lt;input role=<span class="s">"combobox"</span> aria-expanded={items.length &gt; <span class="s">0</span>} aria-controls=<span class="s">"list"</span>
+             value={q} onChange={(e) =&gt; setQ(e.target.value)} onKeyDown={onKeyDown} /&gt;
+      &lt;ul id=<span class="s">"list"</span> role=<span class="s">"listbox"</span>&gt;
+        {items.map((it, i) =&gt; (
+          &lt;li key={it.id} role=<span class="s">"option"</span> aria-selected={i === active}
+              onMouseDown={() =&gt; setQ(it.name)}&gt;{it.name}&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p><b>Points to say:</b> one effect cleanup handles both the debounce and the race condition. The <code>Map</code> cache avoids repeat calls. Use <code>onMouseDown</code>, not <code>onClick</code>, because it fires before the input's blur closes the list.</p>
+
+<!-- 16 -->
+<h2 id="puzzles">16. Output puzzles: answer, then click</h2>
+<details><summary><code>console.log(1); setTimeout(()=&gt;console.log(2)); Promise.resolve().then(()=&gt;console.log(3)); console.log(4);</code></summary><b>1 4 3 2</b>: sync code first, then microtasks, then macrotasks.</details>
+<details><summary><code>async function f(){ console.log('a'); await null; console.log('b'); } f(); console.log('c');</code></summary><b>a c b</b>: code before the first await is synchronous; the rest is a microtask.</details>
+<details><summary><code>const o={x:1,f(){return this.x}}; const g=o.f; g();</code></summary><b>undefined</b> (or a TypeError in strict module code): <code>g</code> lost its implicit <code>this</code>.</details>
+<details><summary><code>const o={x:1,f:()=&gt;this.x}; o.f();</code></summary><b>undefined</b>: an arrow takes <code>this</code> from the enclosing (module/global) scope, not from <code>o</code>.</details>
+<details><summary><code>console.log(typeof null, typeof NaN, [] + [], [] == false)</code></summary><b>"object" "number" "" true</b>.</details>
+<details><summary><code>let a={n:1}; let b=a; b.n=2; console.log(a.n)</code></summary><b>2</b>: both names point to the same object.</details>
+<details><summary><code>Promise.reject(1).catch(x=&gt;x+1).then(x=&gt;console.log(x))</code></summary><b>2</b>: catch returns a value, so the chain continues fulfilled.</details>
+<details><summary>React: <code>setCount(count+1); setCount(count+1);</code> in one click. Result?</summary>It goes up by <b>1</b>: both calls read the same render's <code>count</code>. With <code>c =&gt; c+1</code> twice, it goes up by 2.</details>
+<details><summary>React: why does my effect run twice in development?</summary>StrictMode mounts, unmounts and remounts in dev to check that your cleanup is correct. Production runs it once.</details>
+</main>
+</body>
+</html>

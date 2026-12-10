@@ -1,0 +1,7 @@
+# Paid course PDFs: copyrighted, keep local only
+*.pdf
+node_modules/
+dist/
+*.md
+!README.md
+other_prep_links.txt

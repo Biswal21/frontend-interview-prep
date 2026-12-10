@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro-frontends &amp; Module Federation: Crisil prep</title>
+<style>
+  :root{
+    --shell:#2563eb; --shell-bg:#eff6ff;
+    --remote:#ea580c; --remote-bg:#fff7ed;
+    --shared:#16a34a; --shared-bg:#f0fdf4;
+    --idp:#7c3aed; --idp-bg:#f5f3ff;
+    --bad:#dc2626; --bad-bg:#fef2f2;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --card:#ffffff; --page:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  nav{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;padding:20px 16px;background:#0f172a;color:#cbd5e1;font-size:14px}
+  nav b{color:#fff;display:block;margin-bottom:10px}
+  nav a{display:block;color:#cbd5e1;text-decoration:none;padding:4px 8px;border-radius:6px}
+  nav a:hover{background:#1e293b;color:#fff}
+  main{margin-left:250px;padding:32px 48px 80px;max-width:1100px}
+  h1{font-size:30px;margin:0 0 4px}
+  h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:2px solid var(--line)}
+  h3{font-size:18px;margin:24px 0 8px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .key{border-left:4px solid var(--shell);background:var(--shell-bg)}
+  .warn{border-left:4px solid var(--remote);background:var(--remote-bg)}
+  .good{border-left:4px solid var(--shared);background:var(--shared-bg)}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9}
+  code{font-family:"Cascadia Code",Consolas,monospace;font-size:13.5px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.5}
+  pre code{background:none;padding:0;color:inherit}
+  .c{color:#94a3b8} .k{color:#f472b6} .s{color:#86efac}
+  figure{margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{color:var(--muted);font-size:14px;padding:8px 6px 0}
+  svg{width:100%;height:auto;display:block}
+  svg text{font-family:system-ui,sans-serif}
+  .pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:600}
+  .p-shell{background:var(--shell-bg);color:var(--shell)} .p-remote{background:var(--remote-bg);color:var(--remote)}
+  .p-shared{background:var(--shared-bg);color:var(--shared)} .p-idp{background:var(--idp-bg);color:var(--idp)}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600}
+  details[open] summary{margin-bottom:6px;color:var(--shell)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .steps{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+  .steps ol{margin:0;padding-left:22px;font-size:14.5px}
+  .steps li{padding:5px 8px;border-radius:6px;margin:2px 0}
+  /* sequential highlight synced with the 14s SVG timeline (7 steps x 2s) */
+  .seq li{animation:hl 14s infinite}
+  .seq li:nth-child(1){animation-delay:0s}.seq li:nth-child(2){animation-delay:2s}.seq li:nth-child(3){animation-delay:4s}
+  .seq li:nth-child(4){animation-delay:6s}.seq li:nth-child(5){animation-delay:8s}.seq li:nth-child(6){animation-delay:10s}
+  .seq li:nth-child(7){animation-delay:12s}
+  @keyframes hl{0%,13%{background:#fde68a}14.3%,100%{background:transparent}}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .plan td:first-child{white-space:nowrap;font-weight:600}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.steps,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <b>MFE &amp; Module Federation</b>
+  <a href="#plan">0. Study plan</a>
+  <a href="#what">1. What &amp; why</a>
+  <a href="#split">2. How to split</a>
+  <a href="#integrate">3. Integration options</a>
+  <a href="#mf">4. Module Federation config</a>
+  <a href="#runtime">5. MF at run time (animated)</a>
+  <a href="#shared">6. Shared deps &amp; versions</a>
+  <a href="#dynamic">7. Dynamic remotes &amp; deploys</a>
+  <a href="#spa">8. single-spa</a>
+  <a href="#comm">9. Communication</a>
+  <a href="#state">10. State management</a>
+  <a href="#routing">11. Routing</a>
+  <a href="#auth">12. Auth (banking)</a>
+  <a href="#resilience">13. Resilience</a>
+  <a href="#perf">14. Performance &amp; CSS</a>
+  <a href="#testing">15. Testing &amp; CI/CD</a>
+  <a href="#security">16. Security</a>
+  <a href="#pitfalls">17. Pitfalls</a>
+  <a href="#design">18. Design: banking portal</a>
+  <a href="#qa">19. Self-test Q&amp;A</a>
+  <a href="#story">20. Your Inspera story</a>
+  <a href="#demo">21. The demo</a>
+</nav>
+
+<main>
+<h1>Micro-frontends &amp; Module Federation</h1>
+<p class="sub">Crisil, Senior Frontend Engineer, technical round on Fri 11 Dec at 11:30 AM. The diagrams animate: watch each one through a full loop.
+Colours: <span class="pill p-shell">shell / host</span> <span class="pill p-remote">remote MFE</span> <span class="pill p-shared">shared</span> <span class="pill p-idp">auth</span></p>
+
+<!-- ============ 0 PLAN ============ -->
+<h2 id="plan">0. Study plan until the interview</h2>
+<table class="plan">
+<tr><th>When</th><th>What</th></tr>
+<tr><td>Thu 6:00–7:30 PM</td><td>Sections 1–6 of this page. Open the demo files beside section 4 and explain each line out loud.</td></tr>
+<tr><td>7:30–8:15</td><td>Run the demo and do the 4 experiments (section 21).</td></tr>
+<tr><td>8:45–10:00</td><td>Sections 7–18. Redraw the banking-portal diagram (section 18) on paper from memory.</td></tr>
+<tr><td>10:00–11:15</td><td>React: useEffect deps and cleanup, memo/useCallback, keys, Context vs Redux, RTK <code>createSlice</code> / <code>createAsyncThunk</code>, React Router v6 nested and protected routes.</td></tr>
+<tr><td>11:15–12:00</td><td>Write your Inspera story (section 20) and your 2-minute intro. Then sleep.</td></tr>
+<tr><td>Fri 7:30–8:45 AM</td><td>JS quick-fire: closures, <code>this</code>/bind, event-loop output puzzles. Write debounce, throttle and Promise.all from memory.</td></tr>
+<tr><td>8:45–9:30</td><td>Timed build: an autocomplete with debounce in React (45 min).</td></tr>
+<tr><td>9:30–10:30</td><td>Section 19 Q&amp;A out loud. Answer each question before you open it.</td></tr>
+<tr><td>10:30–11:15</td><td>Light review. Test Teams, camera and mic. Have VS Code and the demo open, ready to screen-share.</td></tr>
+</table>
+
+<!-- ============ 1 WHAT ============ -->
+<h2 id="what">1. What a micro-frontend is, and why</h2>
+<div class="card key"><b>30-second answer:</b> A micro-frontend splits one large frontend into smaller apps, each owned by one team. Each app is built, tested and <b>deployed independently</b>. A <b>shell</b> (also called host or container) puts them together into one page, so the user sees a single app.</div>
+
+<figure>
+<svg viewBox="0 0 960 330" role="img" aria-label="Monolith with one pipeline versus shell with three independently deployed micro-frontends">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+  <!-- monolith -->
+  <text x="160" y="28" text-anchor="middle" font-weight="700" font-size="17">Monolith</text>
+  <rect x="40" y="45" width="240" height="170" rx="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="160" y="80" text-anchor="middle" font-size="14">Accounts + Payments + Loans</text>
+  <text x="160" y="102" text-anchor="middle" font-size="14">1 repo · 1 build · 1 deploy</text>
+  <g fill="#fff" stroke="#94a3b8"><rect x="60" y="125" width="60" height="30" rx="6"/><rect x="130" y="125" width="60" height="30" rx="6"/><rect x="200" y="125" width="60" height="30" rx="6"/></g>
+  <g font-size="12" text-anchor="middle"><text x="90" y="145">Team A</text><text x="160" y="145">Team B</text><text x="230" y="145">Team C</text></g>
+  <text x="160" y="190" text-anchor="middle" font-size="13" fill="#dc2626">Every team waits for one release train</text>
+  <path id="mono" d="M160,215 V285" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="160" y="305" text-anchor="middle" font-size="13">one deploy</text>
+  <circle r="7" fill="#dc2626"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.7;0.9;1" calcMode="linear"><mpath href="#mono"/></animateMotion></circle>
+
+  <!-- MFE -->
+  <text x="640" y="28" text-anchor="middle" font-weight="700" font-size="17">Micro-frontends</text>
+  <rect x="360" y="45" width="560" height="170" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="70" font-size="14" fill="#2563eb" font-weight="700">Shell: layout, nav, routing, auth</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed">
+    <rect x="385" y="90" width="160" height="100" rx="10"/><rect x="560" y="90" width="160" height="100" rx="10"/><rect x="735" y="90" width="160" height="100" rx="10"/></g>
+  <g text-anchor="middle" font-size="14"><text x="465" y="130" font-weight="700">Accounts MFE</text><text x="640" y="130" font-weight="700">Payments MFE</text><text x="815" y="130" font-weight="700">Loans MFE</text>
+  <text x="465" y="155" font-size="12">Team A · own repo</text><text x="640" y="155" font-size="12">Team B · own repo</text><text x="815" y="155" font-size="12">Team C · own repo</text></g>
+  <g stroke="#64748b" stroke-width="2" marker-end="url(#ar)">
+    <path id="d1" d="M465,215 V285"/><path id="d2" d="M640,215 V285"/><path id="d3" d="M815,215 V285"/></g>
+  <g text-anchor="middle" font-size="13"><text x="465" y="305">deploy Mon</text><text x="640" y="305">deploy Wed</text><text x="815" y="305">deploy any time</text></g>
+  <circle r="7" fill="#16a34a"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.05;0.25;1" calcMode="linear"><mpath href="#d1"/></animateMotion></circle>
+  <circle r="7" fill="#16a34a"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.35;0.55;1" calcMode="linear"><mpath href="#d2"/></animateMotion></circle>
+  <circle r="7" fill="#16a34a"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"><mpath href="#d3"/></animateMotion></circle>
+</svg>
+<figcaption>The monolith ships once for everyone (red dot). Each micro-frontend ships on its own schedule (green dots). Independent deployment is the main reason teams adopt micro-frontends.</figcaption>
+</figure>
+
+<div class="grid2">
+<div class="card good"><b>Why</b><ul>
+<li>Independent deploys: no single release train.</li>
+<li>Team autonomy, with one owner per business domain.</li>
+<li>Incremental migration: new React beside legacy code, replaced piece by piece.</li>
+<li>Smaller codebases that are faster to build and easier to understand.</li></ul></div>
+<div class="card warn"><b>When NOT to use them</b><ul>
+<li>A small team or a small app: the overhead isn't worth it.</li>
+<li>Domains that can't really be separated. You end up with a "distributed monolith".</li>
+<li>They cost you build complexity, version alignment, extra performance work and integrated testing.</li></ul></div>
+</div>
+
+<!-- ============ 2 SPLIT ============ -->
+<h2 id="split">2. How to split</h2>
+<p><b>Rule to quote:</b> split by <b>business domain</b> (vertical), not by technical layer.</p>
+<figure>
+<svg viewBox="0 0 960 250" role="img" aria-label="Vertical split by route versus horizontal split by widget">
+  <text x="230" y="24" text-anchor="middle" font-weight="700">Vertical: one MFE per page / route (default)</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="30" y="40" width="125" height="190" rx="10"/><rect x="168" y="40" width="125" height="190" rx="10"/><rect x="306" y="40" width="125" height="190" rx="10"/></g>
+  <g text-anchor="middle" font-size="14"><text x="92" y="130" font-weight="700">/accounts/*</text><text x="92" y="152" font-size="12">Accounts team</text>
+  <text x="230" y="130" font-weight="700">/payments/*</text><text x="230" y="152" font-size="12">Payments team</text>
+  <text x="368" y="130" font-weight="700">/loans/*</text><text x="368" y="152" font-size="12">Loans team</text></g>
+  <text x="720" y="24" text-anchor="middle" font-weight="700">Horizontal: several MFEs on one page</text>
+  <rect x="500" y="40" width="440" height="190" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="515" y="52" width="410" height="34" rx="6"/><rect x="515" y="96" width="130" height="120" rx="6"/><rect x="655" y="96" width="270" height="70" rx="6"/><rect x="655" y="176" width="270" height="40" rx="6"/></g>
+  <g text-anchor="middle" font-size="13"><text x="720" y="74">Header MFE</text><text x="580" y="160">Search MFE</text><text x="790" y="136">Product list MFE</text><text x="790" y="201">Recommendations MFE</text></g>
+</svg>
+<figcaption>Start vertical: there's little cross-talk and the ownership is clear. Use horizontal only when several teams really must share one screen, because it needs more coordination.</figcaption>
+</figure>
+
+<!-- ============ 3 INTEGRATE ============ -->
+<h2 id="integrate">3. Integration options: know the trade-offs</h2>
+<table>
+<tr><th>Approach</th><th>How</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Build-time (npm packages)</td><td>Each MFE is a package; the shell installs them</td><td>Simple, type-safe, one optimized bundle</td><td><b>No independent deploy</b>: the shell must rebuild. Not really MFE.</td></tr>
+<tr><td>Server-side composition</td><td>SSI/ESI, Nginx or a Node layout server stitches the HTML</td><td>Fast first paint, SEO</td><td>The interactivity glue is harder; needs server infrastructure</td></tr>
+<tr><td>iframes</td><td>Each MFE in an iframe</td><td>Strongest isolation</td><td>Poor UX: resizing, deep links, accessibility, shared auth, performance</td></tr>
+<tr><td>Web Components</td><td><code>&lt;payments-app&gt;</code> custom elements</td><td>Framework-agnostic, Shadow DOM CSS isolation</td><td>Clunky props and events; SSR is hard</td></tr>
+<tr><td><b>Module Federation</b></td><td>The shell loads remote JS modules at run time</td><td>Independent deploys, <b>one shared React</b>, feels like a normal import</td><td>Tied to Webpack/Rspack; versions need care</td></tr>
+<tr><td><b>single-spa</b></td><td>A root config mounts and unmounts apps by route</td><td>Mixes frameworks; clear lifecycles</td><td>Boilerplate; it orchestrates but doesn't bundle</td></tr>
+</table>
+<div class="card key">They're often combined: <b>single-spa decides <i>when</i> an app mounts, and Module Federation decides <i>how its code and shared libraries load</i>.</b> They complement each other rather than compete.</div>
+
+<!-- ============ 4 MF CONFIG ============ -->
+<h2 id="mf">4. Module Federation config (Webpack 5)</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><span class="pill p-shell">Host</span></td><td>The app that consumes remote modules (the shell).</td></tr>
+<tr><td><span class="pill p-remote">Remote</span></td><td>The app that exposes modules. One app can be both host and remote.</td></tr>
+<tr><td><code>remoteEntry.js</code></td><td>A small file the remote publishes. It says where each exposed module's chunks are, and which shared libraries the remote can provide.</td></tr>
+<tr><td>Container</td><td>The object <code>remoteEntry.js</code> registers on the page. It has two methods: <code>init(shareScope)</code> and <code>get(module)</code>.</td></tr>
+<tr><td><span class="pill p-shared">Share scope</span></td><td>A page-wide registry of shared libraries and versions. Webpack picks one version of each library from it.</td></tr>
+</table>
+
+<div class="grid2">
+<div><h3>Remote (cart)</h3>
+<pre><code><span class="k">new</span> ModuleFederationPlugin({
+  name: <span class="s">'cart'</span>,            <span class="c">// container name</span>
+  filename: <span class="s">'remoteEntry.js'</span>,
+  exposes: {
+    <span class="s">'./CartButton'</span>: <span class="s">'./src/CartButton'</span>,
+  },
+  shared: {
+    react: { singleton: <span class="k">true</span>, requiredVersion: deps.react },
+    <span class="s">'react-dom'</span>: { singleton: <span class="k">true</span>, requiredVersion: deps[<span class="s">'react-dom'</span>] },
+  },
+})
+<span class="c">// output.publicPath: 'auto' → chunks load from the REMOTE's server</span></code></pre></div>
+<div><h3>Host (shell)</h3>
+<pre><code><span class="k">new</span> ModuleFederationPlugin({
+  name: <span class="s">'shell'</span>,
+  remotes: {
+    <span class="c">// alias : containerName@url</span>
+    cart: <span class="s">'cart@http://localhost:3001/remoteEntry.js'</span>,
+  },
+  shared: { react: { singleton: <span class="k">true</span> }, <span class="s">'react-dom'</span>: { singleton: <span class="k">true</span> } },
+})
+
+<span class="c">// usage: looks like a normal lazy import</span>
+<span class="k">const</span> CartButton = React.lazy(() =&gt; <span class="k">import</span>(<span class="s">'cart/CartButton'</span>));</code></pre></div>
+</div>
+
+<h3>The async boundary (bootstrap) pattern</h3>
+<pre><code><span class="c">// index.js: the ONLY line in the entry file</span>
+<span class="k">import</span>(<span class="s">'./bootstrap'</span>);   <span class="c">// the real app (createRoot, App) lives in bootstrap.jsx</span></code></pre>
+<div class="card warn">Why: shared libraries have to be negotiated <b>asynchronously</b> before any code uses React. Without this dynamic import you get <code>Shared module is not available for eager consumption</code>. The alternative fix, <code>eager: true</code>, bundles React into the entry chunk and bloats it.</div>
+
+<!-- ============ 5 RUNTIME ============ -->
+<h2 id="runtime">5. What happens at run time (animated)</h2>
+<div class="steps">
+<figure style="margin:0">
+<svg viewBox="0 0 900 430" role="img" aria-label="Sequence of Module Federation loading between browser, shell server and cart server">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="40" y="10" width="170" height="44" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="125" y="38" text-anchor="middle" font-weight="700">Browser</text>
+  <rect x="365" y="10" width="170" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="450" y="31" text-anchor="middle" font-weight="700" fill="#2563eb">Shell server</text><text x="450" y="47" text-anchor="middle" font-size="12">:3000</text>
+  <rect x="690" y="10" width="170" height="44" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="775" y="31" text-anchor="middle" font-weight="700" fill="#ea580c">Cart server</text><text x="775" y="47" text-anchor="middle" font-size="12">:3001</text>
+  <g stroke="#cbd5e1" stroke-dasharray="5 5"><path d="M125,54V420"/><path d="M450,54V420"/><path d="M775,54V420"/></g>
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a2)">
+    <path id="s1" d="M125,85 H445"/>
+    <path id="s2" d="M450,125 H130"/>
+    <path id="s3" d="M125,170 H770"/>
+    <path id="s4" d="M125,215 h70 v25 h-65"/>
+    <path id="s5" d="M125,270 h70 v25 h-65"/>
+    <path id="s6" d="M125,330 H770"/>
+  </g>
+  <g font-size="13">
+    <text x="285" y="78" text-anchor="middle">① GET main.js</text>
+    <text x="285" y="118" text-anchor="middle">② main.js runs import('./bootstrap')</text>
+    <text x="450" y="163" text-anchor="middle">③ GET remoteEntry.js</text>
+    <text x="205" y="232">④ cart.init(shareScope): cart registers its React version</text>
+    <text x="205" y="287">⑤ cart.get('./CartButton') → factory</text>
+    <text x="450" y="323" text-anchor="middle">⑥ GET CartButton chunk (from :3001)</text>
+  </g>
+  <rect x="40" y="360" width="820" height="50" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2">
+    <animate attributeName="opacity" values="0.25;0.25;1;1;0.25" keyTimes="0;0.857;0.87;0.99;1" dur="14s" repeatCount="indefinite"/></rect>
+  <text x="450" y="391" text-anchor="middle" font-weight="700" fill="#166534">⑦ React renders &lt;CartButton/&gt; using the ONE shared React from the share scope</text>
+  <!-- moving dots: 7 windows of 2s in a 14s loop -->
+  <g fill="#f59e0b">
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.001;0.11;1" calcMode="linear"><mpath href="#s1"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.13;0.14;1" dur="14s" repeatCount="indefinite"/></circle>
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.143;0.25;1" calcMode="linear"><mpath href="#s2"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.142;0.143;0.27;0.28;1" dur="14s" repeatCount="indefinite"/></circle>
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.286;0.39;1" calcMode="linear"><mpath href="#s3"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.285;0.286;0.41;0.42;1" dur="14s" repeatCount="indefinite"/></circle>
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.429;0.53;1" calcMode="linear"><mpath href="#s4"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.428;0.429;0.55;0.56;1" dur="14s" repeatCount="indefinite"/></circle>
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.571;0.68;1" calcMode="linear"><mpath href="#s5"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.57;0.571;0.69;0.7;1" dur="14s" repeatCount="indefinite"/></circle>
+    <circle r="8" opacity="0"><animateMotion dur="14s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.714;0.82;1" calcMode="linear"><mpath href="#s6"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.713;0.714;0.84;0.85;1" dur="14s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>
+<figcaption>The highlighted step on the right follows the moving dot. One loop takes 14 seconds.</figcaption>
+</figure>
+<ol class="seq">
+<li>The browser loads the shell's <code>main.js</code>.</li>
+<li>It runs <code>import('./bootstrap')</code>. Webpack sets up the share scope with the shell's React.</li>
+<li>Code needs <code>cart/CartButton</code>, so the browser loads the cart's <code>remoteEntry.js</code> with a script tag.</li>
+<li><code>cart.init(shareScope)</code>: the cart adds the versions it can provide.</li>
+<li><code>cart.get('./CartButton')</code> returns a module factory.</li>
+<li>The component's chunk downloads from <b>the cart's own server</b>, thanks to <code>publicPath: 'auto'</code>.</li>
+<li>React renders it with <b>one shared React</b>, so hooks and context work across both apps.</li>
+</ol>
+</div>
+
+<!-- ============ 6 SHARED ============ -->
+<h2 id="shared">6. Shared dependencies &amp; version negotiation</h2>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Shell and cart register React versions in the share scope which picks the highest satisfying version">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="30" y="40" width="230" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="145" y="70" text-anchor="middle" font-weight="700" fill="#2563eb">Shell</text><text x="145" y="95" text-anchor="middle" font-size="13">provides react 19.3.1 · needs ^19</text>
+  <rect x="30" y="180" width="230" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="145" y="210" text-anchor="middle" font-weight="700" fill="#ea580c">Cart</text><text x="145" y="235" text-anchor="middle" font-size="13">provides react 19.2.0 · needs ^19</text>
+  <rect x="365" y="85" width="240" height="130" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="485" y="112" text-anchor="middle" font-weight="700" fill="#166534">Share scope "default"</text>
+  <text x="485" y="140" text-anchor="middle" font-size="13">react: 19.3.1 (shell), 19.2.0 (cart)</text>
+  <text x="485" y="170" text-anchor="middle" font-size="13" font-weight="700">picks the highest version that</text>
+  <text x="485" y="188" text-anchor="middle" font-size="13" font-weight="700">satisfies everyone → 19.3.1</text>
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a3)"><path id="r1" d="M260,80 C320,80 320,120 363,125"/><path id="r2" d="M260,220 C320,220 320,180 363,175"/><path id="o1" d="M605,150 H760"/></g>
+  <rect x="765" y="95" width="170" height="110" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="3" class="pulse"/>
+  <text x="850" y="140" text-anchor="middle" font-weight="700">1 × React 19.3.1</text><text x="850" y="165" text-anchor="middle" font-size="13">used by shell AND cart</text>
+  <g fill="#16a34a">
+    <circle r="7"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.35;1"><mpath href="#r1"/></animateMotion></circle>
+    <circle r="7" fill="#ea580c"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.35;1"><mpath href="#r2"/></animateMotion></circle>
+    <circle r="7"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.45;0.75;1"><mpath href="#o1"/></animateMotion></circle>
+  </g>
+  <text x="485" y="285" text-anchor="middle" font-size="13" fill="#dc2626">If the cart needed ^18 instead: singleton → still one React plus a console warning (an error with strictVersion)</text>
+</svg>
+<figcaption>Each container registers what it can provide, and the share scope chooses once for the whole page.</figcaption>
+</figure>
+<table>
+<tr><th>Option</th><th>What it does / when to use it</th></tr>
+<tr><td><code>singleton: true</code></td><td>Only one copy is ever loaded. <b>Required for React, react-dom, react-router, react-redux and the design system.</b> Two Reacts cause <i>Invalid hook call</i> and broken context.</td></tr>
+<tr><td><code>requiredVersion</code></td><td>The semver range this app accepts, e.g. <code>^19.0.0</code>. A mismatch gives a warning, or for non-singletons the app uses its own fallback copy.</td></tr>
+<tr><td><code>strictVersion: true</code></td><td>Throws an error instead of warning on a mismatch.</td></tr>
+<tr><td><code>eager: true</code></td><td>Bundles the library into the initial chunk. Avoid it; it's the lazy fix for the bootstrap error.</td></tr>
+<tr><td><code>import: false</code></td><td>Don't bundle a fallback: the host must provide this library.</td></tr>
+</table>
+<div class="card">Don't share everything. Small utilities like lodash or date-fns can be duplicated safely, and every shared library adds negotiation and risk. Share <b>stateful</b> libraries (anything with context or a global instance) as singletons.</div>
+
+<!-- ============ 7 DYNAMIC ============ -->
+<h2 id="dynamic">7. Dynamic remotes, versioning &amp; independent deploys</h2>
+<p>A hard-coded <code>localhost:3001</code> URL can't serve dev, QA and prod, or canary releases. Instead the shell reads a <b>manifest</b> when it starts.</p>
+<figure>
+<svg viewBox="0 0 960 270" role="img" aria-label="Deploy pipeline uploads versioned remote to CDN and updates manifest read by shell; rollback repoints manifest">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="20" y="90" width="170" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="105" y="122" text-anchor="middle" font-weight="700">Cart pipeline</text><text x="105" y="145" text-anchor="middle" font-size="12">test → build</text>
+  <rect x="260" y="60" width="230" height="140" rx="10" fill="#f8fafc" stroke="#475569"/><text x="375" y="85" text-anchor="middle" font-weight="700">CDN (versioned paths)</text>
+  <text x="375" y="115" text-anchor="middle" font-size="13">/cart/1.4.1/remoteEntry.js</text><text x="375" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a">/cart/1.4.2/remoteEntry.js  NEW</text>
+  <text x="375" y="170" text-anchor="middle" font-size="11" fill="#6b7280">chunks: content-hash, cached 1 year</text>
+  <rect x="560" y="70" width="190" height="120" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="655" y="98" text-anchor="middle" font-weight="700">manifest.json (prod)</text>
+  <text x="655" y="128" text-anchor="middle" font-size="13">"cart": "…/1.4.2/…"</text><text x="655" y="152" text-anchor="middle" font-size="11" fill="#6b7280">no-cache</text>
+  <text x="655" y="175" text-anchor="middle" font-size="11" fill="#dc2626">rollback = point back to 1.4.1</text>
+  <rect x="810" y="90" width="130" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="875" y="125" text-anchor="middle" font-weight="700" fill="#2563eb">Shell</text><text x="875" y="147" text-anchor="middle" font-size="12">reads manifest on load</text>
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a4)"><path id="p1" d="M190,130 H258"/><path id="p2" d="M490,130 H558"/><path id="p3" d="M808,130 H752"/></g>
+  <g font-size="12" text-anchor="middle"><text x="224" y="120">upload</text><text x="524" y="120">update</text><text x="780" y="120">fetch</text></g>
+  <g fill="#ea580c"><circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.2;1"><mpath href="#p1"/></animateMotion></circle>
+  <circle r="7"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.3;0.5;1"><mpath href="#p2"/></animateMotion></circle>
+  <circle r="7" fill="#2563eb"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1"><mpath href="#p3"/></animateMotion></circle></g>
+  <text x="480" y="245" text-anchor="middle" font-size="14">The shell is <b>never rebuilt</b>: the cart ships, the manifest flips, and the next page load gets 1.4.2.</text>
+</svg>
+</figure>
+<pre><code><span class="c">// Module Federation 2.0 runtime (@module-federation/enhanced, also built into Rspack)</span>
+<span class="k">import</span> { init, loadRemote } <span class="k">from</span> <span class="s">'@module-federation/runtime'</span>;
+<span class="k">const</span> manifest = <span class="k">await</span> fetch(<span class="s">'/mfe-manifest.json'</span>).then(r =&gt; r.json());
+init({ name: <span class="s">'shell'</span>, remotes: [{ name: <span class="s">'cart'</span>, entry: manifest.cart }] });
+<span class="k">const</span> { <span class="k">default</span>: CartButton } = <span class="k">await</span> loadRemote(<span class="s">'cart/CartButton'</span>);
+
+<span class="c">// Plain Webpack 5 equivalent (what loadRemote does for you)</span>
+<span class="k">await</span> loadScript(manifest.cart);                 <span class="c">// adds a script tag → window.cart</span>
+<span class="k">await</span> __webpack_init_sharing__(<span class="s">'default'</span>);
+<span class="k">await</span> window.cart.init(__webpack_share_scopes__.default);
+<span class="k">const</span> factory = <span class="k">await</span> window.cart.get(<span class="s">'./CartButton'</span>);  <span class="k">const</span> Mod = factory();</code></pre>
+<ul>
+<li><b>Caching:</b> <code>remoteEntry.js</code> or the manifest gets <code>no-cache</code>, because the URL stays the same. Chunks get content-hash names and <code>immutable, max-age=1y</code>.</li>
+<li><b>Contracts:</b> don't remove an exposed module or prop in a minor version. Treat exposes like a public API, with contract tests.</li>
+<li><b>Vite:</b> no built-in support. Use <code>@module-federation/vite</code> (MF 2.0). Rspack supports Module Federation natively and builds much faster than Webpack.</li>
+<li><b>MF 2.0 extras:</b> <code>mf-manifest.json</code>, TypeScript type hints for remotes, runtime plugins (retry, fallback) and Chrome devtools.</li>
+</ul>
+
+<!-- ============ 8 SINGLE-SPA ============ -->
+<h2 id="spa">8. single-spa in one minute</h2>
+<div class="grid2">
+<pre><code>registerApplication({
+  name: <span class="s">'@bank/payments'</span>,
+  app: () =&gt; System.import(<span class="s">'@bank/payments'</span>),
+  activeWhen: [<span class="s">'/payments'</span>],
+});
+start();
+
+<span class="c">// each app exports lifecycles (single-spa-react makes them)</span>
+<span class="k">export const</span> { bootstrap, mount, unmount } = singleSpaReact({...});</code></pre>
+<div class="card"><ul style="margin:0">
+<li>The <b>root config</b> decides which app is active for the current URL.</li>
+<li>Lifecycles: <code>bootstrap</code> once, then <code>mount</code> and <code>unmount</code> as routes change.</li>
+<li>Usually paired with <b>import maps</b> (SystemJS) that map package names to URLs. A deploy just updates the import map.</li>
+<li>Choose it to mix frameworks (React and Angular) or to get route-based mounting for free.</li></ul></div>
+</div>
+
+<!-- ============ 9 COMM ============ -->
+<h2 id="comm">9. Communication between MFEs</h2>
+<figure>
+<svg viewBox="0 0 960 230" role="img" aria-label="Cart MFE dispatches cart:add custom event on window which the shell listens to">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="30" y="60" width="230" height="110" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="145" y="92" text-anchor="middle" font-weight="700" fill="#ea580c">Cart MFE</text>
+  <rect x="65" y="110" width="160" height="36" rx="8" fill="#ea580c"/><text x="145" y="133" text-anchor="middle" fill="#fff" font-size="13">Add to cart</text>
+  <rect x="365" y="75" width="230" height="80" rx="12" fill="#f8fafc" stroke="#475569" stroke-dasharray="6 4"/>
+  <text x="480" y="105" text-anchor="middle" font-weight="700">window (event bus)</text><text x="480" y="130" text-anchor="middle" font-size="13">'cart:add' { sku: 'FD-101' }</text>
+  <rect x="700" y="60" width="230" height="110" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="815" y="92" text-anchor="middle" font-weight="700" fill="#2563eb">Shell</text><text x="815" y="120" text-anchor="middle" font-size="13">addEventListener('cart:add')</text>
+  <text x="815" y="145" text-anchor="middle" font-size="13">→ updates the cart badge</text>
+  <g stroke="#475569" stroke-width="1.8" marker-end="url(#a5)"><path id="e1" d="M260,115 H363"/><path id="e2" d="M595,115 H698"/></g>
+  <g font-size="12" text-anchor="middle"><text x="312" y="105">dispatchEvent</text><text x="647" y="105">listener</text></g>
+  <g><circle r="9" fill="#f59e0b"><animateMotion dur="3.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.35;1"><mpath href="#e1"/></animateMotion></circle>
+  <circle r="9" fill="#f59e0b"><animateMotion dur="3.5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.45;0.8;1"><mpath href="#e2"/></animateMotion></circle></g>
+  <text x="480" y="205" text-anchor="middle" font-size="13">Neither app imports the other. The only contract is the event name and its payload shape. This is exactly what the demo does.</text>
+</svg>
+</figure>
+<figure>
+<svg viewBox="0 0 960 120" role="img" aria-label="Communication options from loose to tight coupling">
+  <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#16a34a"/><stop offset="0.6" stop-color="#f59e0b"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs>
+  <rect x="20" y="20" width="920" height="16" rx="8" fill="url(#gr)"/>
+  <g font-size="13" text-anchor="middle"><text x="95" y="62">① URL / query</text><text x="270" y="62">② props from shell</text><text x="465" y="62">③ custom events</text><text x="660" y="62">④ shared singleton module</text><text x="860" y="62">⑤ shared global store</text></g>
+  <g font-size="12" fill="#6b7280" text-anchor="middle"><text x="95" y="82">best default</text><text x="270" y="82">user, locale, onLogout</text><text x="465" y="82">namespaced + versioned</text><text x="660" y="82">event-bus / auth pkg</text><text x="860" y="82">avoid: couples every team</text></g>
+  <text x="20" y="110" font-size="12" fill="#16a34a">loose coupling</text><text x="940" y="110" font-size="12" fill="#dc2626" text-anchor="end">tight coupling</text>
+</svg>
+</figure>
+<p>Other tools: <code>BroadcastChannel</code> works across tabs (log out everywhere), and <code>postMessage</code> works with iframes. Principle: <b>keep each contract small, explicit and versioned, like a public API.</b></p>
+
+<!-- ============ 10 STATE ============ -->
+<h2 id="state">10. State management across MFEs</h2>
+<figure>
+<svg viewBox="0 0 960 230" role="img" aria-label="Shell owns cross-cutting state, each MFE owns its domain store">
+  <rect x="300" y="15" width="360" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="480" y="42" text-anchor="middle" font-weight="700" fill="#2563eb">Shell owns cross-cutting state</text><text x="480" y="66" text-anchor="middle" font-size="13">user/session · permissions · theme · locale · feature flags</text>
+  <g stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4"><path d="M380,85 L150,135"/><path d="M480,85 V135"/><path d="M580,85 L810,135"/></g>
+  <text x="480" y="115" text-anchor="middle" font-size="12" fill="#2563eb">passed down as props / shared context</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="40" y="135" width="230" height="80" rx="10"/><rect x="365" y="135" width="230" height="80" rx="10"/><rect x="690" y="135" width="230" height="80" rx="10"/></g>
+  <g text-anchor="middle"><text x="155" y="165" font-weight="700">Accounts MFE</text><text x="155" y="190" font-size="13">own RTK store + RTK Query</text>
+  <text x="480" y="165" font-weight="700">Payments MFE</text><text x="480" y="190" font-size="13">own RTK store + RTK Query</text>
+  <text x="805" y="165" font-weight="700">Loans MFE</text><text x="805" y="190" font-size="13">own RTK store + RTK Query</text></g>
+</svg>
+</figure>
+<ul>
+<li>Each MFE owns <b>its own</b> Redux Toolkit store, or a React Query / RTK Query cache for server data.</li>
+<li>If one store really must be shared, share <code>react-redux</code> and <code>@reduxjs/toolkit</code> as singletons. Each MFE then adds its slice on load with <b>reducer injection</b> (<code>store.replaceReducer</code>), and slices are named by MFE.</li>
+<li>Server data (API responses) almost never needs to be global. Keep it in each MFE's query cache.</li>
+</ul>
+
+<!-- ============ 11 ROUTING ============ -->
+<h2 id="routing">11. Routing</h2>
+<figure>
+<svg viewBox="0 0 960 260" role="img" aria-label="Shell router maps top-level paths to MFEs which own their sub-routes">
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="330" y="10" width="300" height="38" rx="19" fill="#f1f5f9" stroke="#475569"/><text x="480" y="35" text-anchor="middle" font-family="Consolas,monospace" font-size="15">bank.com/payments/transfer</text>
+  <rect x="380" y="78" width="200" height="50" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="480" y="100" text-anchor="middle" font-weight="700" fill="#2563eb">Shell router</text><text x="480" y="118" text-anchor="middle" font-size="12">top-level + guards + 404</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="60" y="170" width="220" height="70" rx="10"/><rect x="370" y="170" width="220" height="70" rx="10"/><rect x="680" y="170" width="220" height="70" rx="10"/></g>
+  <g text-anchor="middle"><text x="170" y="198" font-weight="700">/accounts/*</text><text x="170" y="220" font-size="12">Accounts MFE</text>
+  <text x="480" y="198" font-weight="700">/payments/*</text><text x="480" y="220" font-size="12">Payments MFE → /transfer</text>
+  <text x="790" y="198" font-weight="700">/loans/*</text><text x="790" y="220" font-size="12">Loans MFE</text></g>
+  <g stroke="#cbd5e1" stroke-width="1.8" fill="none"><path d="M430,128 L170,168"/><path d="M530,128 L790,168"/></g>
+  <g stroke="#475569" stroke-width="2.2" fill="none" marker-end="url(#a6)"><path id="u1" d="M480,48 V76"/><path id="u2" d="M480,128 V168"/></g>
+  <rect x="370" y="170" width="220" height="70" rx="10" fill="none" stroke="#16a34a" stroke-width="4" class="pulse"/>
+  <g><circle r="7" fill="#f59e0b"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.3;1"><mpath href="#u1"/></animateMotion></circle>
+  <circle r="7" fill="#f59e0b"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.4;0.7;1"><mpath href="#u2"/></animateMotion></circle></g>
+</svg>
+</figure>
+<ul>
+<li>The <b>shell owns the top-level routes</b> and lazy-loads the matching MFE. Route guards (auth, permissions) and 404s live in the shell.</li>
+<li>Each MFE owns its <b>sub-routes</b>, using the same <code>react-router-dom</code> shared as a singleton, with relative routes or a <code>basename</code>.</li>
+<li>An MFE that runs on its own (standalone) uses its own <code>BrowserRouter</code>. Inside the shell it uses the shell's router. An alternative is a <code>MemoryRouter</code> kept in sync with the shell through events.</li>
+<li>To navigate to another MFE, use a normal link or a <code>navigate</code> function the shell passes down. Never reach into another MFE's router.</li>
+</ul>
+
+<!-- ============ 12 AUTH ============ -->
+<h2 id="auth">12. Authentication (important for banking)</h2>
+<figure>
+<svg viewBox="0 0 960 330" role="img" aria-label="Shell logs in through identity provider with PKCE, BFF holds tokens and sets httpOnly cookie, MFEs call APIs through BFF">
+  <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="30" y="40" width="200" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="130" y="75" text-anchor="middle" font-weight="700" fill="#2563eb">Shell</text><text x="130" y="100" text-anchor="middle" font-size="12">login button, session UI</text>
+  <rect x="380" y="20" width="200" height="70" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="480" y="50" text-anchor="middle" font-weight="700" fill="#7c3aed">Identity provider</text><text x="480" y="72" text-anchor="middle" font-size="12">Azure AD / Keycloak (OIDC)</text>
+  <rect x="380" y="160" width="200" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="480" y="190" text-anchor="middle" font-weight="700" fill="#166534">BFF (same origin)</text><text x="480" y="212" text-anchor="middle" font-size="12">holds tokens server-side</text><text x="480" y="232" text-anchor="middle" font-size="12">sets httpOnly cookie</text>
+  <rect x="730" y="160" width="200" height="90" rx="12" fill="#f8fafc" stroke="#475569"/><text x="830" y="195" text-anchor="middle" font-weight="700">Bank APIs</text><text x="830" y="220" text-anchor="middle" font-size="12">get a Bearer token from the BFF</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="30" y="200" width="95" height="50" rx="8"/><rect x="135" y="200" width="95" height="50" rx="8"/></g>
+  <g text-anchor="middle" font-size="12"><text x="77" y="230">Payments</text><text x="182" y="230">Loans</text></g>
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a7)">
+    <path id="t1" d="M230,70 H378"/><path id="t2" d="M480,90 V158"/><path id="t3" d="M378,195 C300,195 280,140 232,120"/><path id="t4" d="M230,235 H378"/><path id="t5" d="M580,205 H728"/></g>
+  <g font-size="12"><text x="240" y="62">① redirect + PKCE</text><text x="490" y="128">② auth code → BFF</text><text x="250" y="168">③ httpOnly cookie</text><text x="240" y="262">④ fetch /api (cookie sent)</text><text x="590" y="196">⑤ + access token</text></g>
+  <g fill="#f59e0b">
+    <circle r="7"><animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.15;1"><mpath href="#t1"/></animateMotion></circle>
+    <circle r="7"><animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.2;0.35;1"><mpath href="#t2"/></animateMotion></circle>
+    <circle r="7"><animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.4;0.55;1"><mpath href="#t3"/></animateMotion></circle>
+    <circle r="7"><animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6;0.75;1"><mpath href="#t4"/></animateMotion></circle>
+    <circle r="7"><animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.8;0.95;1"><mpath href="#t5"/></animateMotion></circle>
+  </g>
+  <text x="480" y="300" text-anchor="middle" font-size="13">The MFEs never see a token. The browser only holds an httpOnly cookie, which JavaScript (and so XSS) can't read.</text>
+</svg>
+</figure>
+<ul>
+<li>Login happens <b>once, in the shell</b>, using OIDC Authorization Code + <b>PKCE</b>.</li>
+<li>Where the token lives: best is an <b>httpOnly, Secure, SameSite cookie</b> set by a BFF. Next best is <b>memory</b> plus refresh. <b>Never localStorage</b>, because XSS can read it.</li>
+<li>MFEs don't handle login. They call <code>auth.getToken()</code> from a shared singleton auth module, or simply rely on the cookie.</li>
+<li>Serve everything from the <b>same origin</b> behind a reverse proxy (<code>bank.com/payments</code>). That keeps cookies, CORS and CSP simple.</li>
+<li>Logout and session timeout are broadcast to all MFEs with an event plus <code>BroadcastChannel</code>. Authorization is enforced <b>on the backend</b>; the UI only hides things.</li>
+</ul>
+
+<!-- ============ 13 RESILIENCE ============ -->
+<h2 id="resilience">13. Resilience: one MFE must not take the page down</h2>
+<figure>
+<svg viewBox="0 0 960 220" role="img" aria-label="Page where cart remote failed and shows fallback while others work">
+  <rect x="30" y="15" width="900" height="190" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="50" y="42" font-weight="700" fill="#2563eb">Shell page</text>
+  <rect x="50" y="60" width="270" height="120" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="185" y="115" text-anchor="middle" font-weight="700">Accounts MFE ✓</text><text x="185" y="140" text-anchor="middle" font-size="12">loaded fine</text>
+  <rect x="345" y="60" width="270" height="120" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" class="pulse"/><text x="480" y="105" text-anchor="middle" font-weight="700" fill="#dc2626">Cart MFE ✕ (server down)</text><text x="480" y="130" text-anchor="middle" font-size="13">ErrorBoundary fallback:</text><text x="480" y="152" text-anchor="middle" font-size="13">"Cart is unavailable right now."</text>
+  <rect x="640" y="60" width="270" height="120" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="775" y="115" text-anchor="middle" font-weight="700">Loans MFE ✓</text><text x="775" y="140" text-anchor="middle" font-size="12">loaded fine</text>
+</svg>
+<figcaption>Tested in the demo: stop the cart server and the shell still renders, with only the cart box showing the fallback.</figcaption>
+</figure>
+<pre><code>&lt;RemoteBoundary fallback={&lt;p&gt;Cart is unavailable right now.&lt;/p&gt;}&gt;   <span class="c">// catches load + render errors</span>
+  &lt;Suspense fallback={&lt;Skeleton/&gt;}&gt;                                <span class="c">// while remoteEntry/chunk downloads</span>
+    &lt;CartButton/&gt;
+  &lt;/Suspense&gt;
+&lt;/RemoteBoundary&gt;</code></pre>
+<p>Also add a retry with timeout when loading the remote (MF 2.0 runtime plugins can do this). Monitor with Sentry or Datadog RUM, tagging each error with the <b>MFE name and version</b> so it reaches the owning team.</p>
+
+<!-- ============ 14 PERF ============ -->
+<h2 id="perf">14. Performance &amp; styling</h2>
+<div class="grid2">
+<div class="card"><b>Performance</b><ul>
+<li>The biggest risk is <b>duplicate libraries</b>. Check with <code>webpack-bundle-analyzer</code> and keep the singletons aligned.</li>
+<li>Lazy-load remotes per route, and prefetch the likely next one.</li>
+<li>Many remotes means many <code>remoteEntry.js</code> requests. Use HTTP/2 and a CDN, and avoid "nano-frontends".</li>
+<li>Track Core Web Vitals (LCP, INP, CLS) per route and set a performance budget per MFE in CI.</li>
+<li>Give Suspense skeletons a fixed size so nothing shifts while loading.</li></ul></div>
+<div class="card"><b>CSS isolation</b><ul>
+<li>CSS Modules, or CSS-in-JS with unique class names. Use a per-MFE prefix for any global CSS.</li>
+<li>A shared <b>design system</b> (tokens and components) as a singleton keeps the look consistent.</li>
+<li>No resets or <code>body</code> styles inside an MFE; only the shell sets those.</li>
+<li>Shadow DOM isolates styles fully but makes theming and portals (modals) harder.</li></ul></div>
+</div>
+
+<!-- ============ 15 TESTING ============ -->
+<h2 id="testing">15. Testing &amp; CI/CD</h2>
+<table>
+<tr><th>Level</th><th>What</th></tr>
+<tr><td>Unit / component</td><td>Jest + React Testing Library inside each MFE. In the shell's tests, mock the remote: <code>jest.mock('cart/CartButton', () =&gt; () =&gt; &lt;button/&gt;)</code>.</td></tr>
+<tr><td>Contract</td><td>Check the shapes the shell and remotes agree on: exposed component props and event payloads.</td></tr>
+<tr><td>E2E</td><td>Playwright or Cypress against an integrated environment (shell plus real remotes) for critical journeys like login → transfer.</td></tr>
+<tr><td>Standalone dev</td><td>Each MFE also runs on its own. The demo's cart runs alone on :3001.</td></tr>
+</table>
+<p><b>Pipeline per MFE:</b> lint → test → build → upload to a versioned CDN path → update the environment manifest → smoke test → promote. This works in a polyrepo, or in a monorepo (Nx/Turborepo) with affected-only builds.</p>
+
+<!-- ============ 16 SECURITY ============ -->
+<h2 id="security">16. Security checklist (banking)</h2>
+<ul>
+<li><b>CSP:</b> <code>script-src</code> lists only your own origins and CDN. This is easy when everything is served from the same origin.</li>
+<li><b>XSS:</b> React escapes output by default. Avoid <code>dangerouslySetInnerHTML</code> or sanitize with DOMPurify. Validate redirect and deep-link URLs to prevent open redirects.</li>
+<li><b>Tokens:</b> keep them in an httpOnly cookie via the BFF, or in memory. Protect against CSRF with SameSite cookies or a CSRF token.</li>
+<li><b>Supply chain:</b> lockfiles, <code>npm audit</code>, Renovate, and pinned shared singletons.</li>
+<li><b>No secrets in the frontend:</b> everything in the bundle is public, including build-time environment variables.</li>
+<li>Subresource Integrity is hard with dynamic remotes. Compensate with a trusted CDN, the same origin and CSP.</li>
+</ul>
+
+<!-- ============ 17 PITFALLS ============ -->
+<h2 id="pitfalls">17. Common pitfalls (great "what problems did you face?" answers)</h2>
+<table>
+<tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>"Invalid hook call" / context is undefined</td><td>Two copies of React or a context library</td><td><code>singleton: true</code> for react, react-dom, router and redux</td></tr>
+<tr><td>"Shared module is not available for eager consumption"</td><td>No async boundary</td><td><code>import('./bootstrap')</code></td></tr>
+<tr><td>Remote chunks return 404</td><td>Wrong <code>publicPath</code></td><td><code>publicPath: 'auto'</code> or an absolute URL per environment</td></tr>
+<tr><td>Styles leak between MFEs</td><td>Global CSS</td><td>CSS Modules, a prefix, the design system</td></tr>
+<tr><td>A new deploy doesn't show up</td><td>remoteEntry.js is cached</td><td><code>no-cache</code> on remoteEntry, hashed chunk names</td></tr>
+<tr><td>Version drift</td><td>Teams upgrade at different speeds</td><td>Shared ranges, Renovate, a platform team</td></tr>
+<tr><td>"Distributed monolith"</td><td>Too fine a split, or lots of shared state</td><td>Re-split by domain; keep contracts small</td></tr>
+</table>
+
+<!-- ============ 18 DESIGN ============ -->
+<h2 id="design">18. Design question: a banking portal for 3 teams</h2>
+<p>A likely open question: <i>"Design a frontend for Accounts, Payments and Loans, built by 3 teams."</i> Draw this:</p>
+<figure>
+<svg viewBox="0 0 960 400" role="img" aria-label="Banking portal architecture: CDN, shell, three MFEs, BFF, APIs">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+  <rect x="20" y="20" width="160" height="60" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="100" y="56" text-anchor="middle" font-weight="700">Browser</text>
+  <rect x="240" y="20" width="240" height="60" rx="10" fill="#f8fafc" stroke="#475569"/><text x="360" y="45" text-anchor="middle" font-weight="700">CDN + reverse proxy</text><text x="360" y="66" text-anchor="middle" font-size="12">bank.com/* (one origin)</text>
+  <rect x="540" y="20" width="200" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="640" y="45" text-anchor="middle" font-weight="700">manifest.json</text><text x="640" y="66" text-anchor="middle" font-size="12">per env, remote versions</text>
+  <rect x="20" y="120" width="920" height="150" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="40" y="146" font-weight="700" fill="#2563eb">Shell (platform team): OIDC login, layout/nav, top-level router + guards, design system, event bus, error boundaries, RUM</text>
+  <g stroke="#ea580c" stroke-width="2" fill="#fff7ed"><rect x="50" y="165" width="270" height="85" rx="10"/><rect x="345" y="165" width="270" height="85" rx="10"/><rect x="640" y="165" width="270" height="85" rx="10"/></g>
+  <g text-anchor="middle"><text x="185" y="195" font-weight="700">Accounts MFE (Team A)</text><text x="185" y="218" font-size="12">/accounts/* · own RTK store</text><text x="185" y="236" font-size="12">own repo + pipeline</text>
+  <text x="480" y="195" font-weight="700">Payments MFE (Team B)</text><text x="480" y="218" font-size="12">/payments/* · own RTK store</text><text x="480" y="236" font-size="12">own repo + pipeline</text>
+  <text x="775" y="195" font-weight="700">Loans MFE (Team C)</text><text x="775" y="218" font-size="12">/loans/* · own RTK store</text><text x="775" y="236" font-size="12">own repo + pipeline</text></g>
+  <rect x="330" y="300" width="300" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="480" y="328" text-anchor="middle" font-weight="700">BFF</text><text x="480" y="350" text-anchor="middle" font-size="12">session cookie → tokens, aggregation, rate limit</text>
+  <rect x="700" y="300" width="230" height="70" rx="10" fill="#f8fafc" stroke="#475569"/><text x="815" y="340" text-anchor="middle" font-weight="700">Core banking APIs</text>
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a8)"><path d="M180,50 H238"/><path d="M480,50 H538"/><path d="M360,80 V118"/><path d="M480,270 V298"/><path d="M630,335 H698"/></g>
+</svg>
+</figure>
+<ol>
+<li><b>Requirements first:</b> 3 teams, independent releases, one consistent UI, secure sessions, audit, accessibility (WCAG).</li>
+<li><b>Split:</b> vertical by domain, with the shell owned by a platform team.</li>
+<li><b>Integration:</b> Module Federation with a manifest for dynamic remotes. React, router, redux and the design system are singletons.</li>
+<li><b>Cross-cutting:</b> auth in the shell plus the BFF; events for cross-talk; the URL for deep links.</li>
+<li><b>Quality:</b> error boundary per remote, performance budgets, contract and E2E tests, RUM tagged per MFE.</li>
+<li><b>Delivery:</b> a pipeline per team, versioned CDN paths, canary releases through the manifest, instant rollback.</li>
+</ol>
+
+<!-- ============ 19 QA ============ -->
+<h2 id="qa">19. Self-test: answer out loud, then click</h2>
+<details><summary>1. What are micro-frontends, and when would you NOT use them?</summary>Independently deployable frontend apps owned by different teams, composed by a shell. Don't use them for small teams or apps, or when the domains can't be separated, because the overhead (builds, versions, performance, testing) outweighs the gain.</details>
+<details><summary>2. How does Module Federation work internally?</summary>The host loads the remote's <code>remoteEntry.js</code>, which registers a container. The host calls <code>container.init(shareScope)</code> so the shared versions get negotiated, then <code>container.get('./X')</code> to receive a factory. The module's chunks load from the remote's publicPath. See section 5.</details>
+<details><summary>3. What does <code>singleton</code> do, and why does React need it?</summary>It guarantees one instance across all containers. React keeps hook state and context in a module-level instance, so two copies give "Invalid hook call" and contexts that don't match.</details>
+<details><summary>4. Async bootstrap vs <code>eager: true</code>?</summary>Shared modules are negotiated asynchronously. <code>import('./bootstrap')</code> creates that async boundary. <code>eager</code> also avoids the error, but it bundles the library into the entry chunk and undermines sharing.</details>
+<details><summary>5. How do MFEs communicate?</summary>Preference order: URL, then props from the shell, then custom events, then a shared singleton module. Avoid a shared global store. Keep contracts small, namespaced and versioned.</details>
+<details><summary>6. How do you share the logged-in user across MFEs?</summary>The shell owns session state and passes it down as props or a shared context/auth module (singleton). Each MFE keeps its own domain store.</details>
+<details><summary>7. How does routing work?</summary>The shell owns the top-level routes, guards and 404s. Each MFE owns its sub-routes, using react-router shared as a singleton. Cross-MFE navigation uses links or a navigate function the shell provides.</details>
+<details><summary>8. How do you handle auth securely?</summary>OIDC + PKCE in the shell; a BFF keeps the tokens and sets an httpOnly SameSite cookie; everything on the same origin; logout broadcast; authorization on the backend. Never localStorage.</details>
+<details><summary>9. How do you deploy an MFE without redeploying the shell?</summary>Dynamic remotes: upload to a versioned CDN path, then update the environment manifest. The shell reads it at load time. Rollback = repoint the manifest.</details>
+<details><summary>10. Two MFEs need different React majors. What happens?</summary>With singleton, one version wins and the other gets a warning (an error with strictVersion), so it may break. The real fix is aligning versions (a platform team, Renovate). If you can't, isolate it with an iframe or a Web Component bundling its own React, with no sharing.</details>
+<details><summary>11. Module Federation vs single-spa?</summary>Module Federation loads code and shares libraries; single-spa orchestrates lifecycles and mounting per route. They solve different problems and are often used together.</details>
+<details><summary>12. How do you stop one MFE breaking everything?</summary>Wrap each remote in an ErrorBoundary and Suspense, add retry and timeout on remote loading, show fallback UI, and monitor errors tagged per MFE.</details>
+<details><summary>13. Performance concerns?</summary>Duplicate libraries, many remoteEntry requests, and load waterfalls. Fix with singletons, lazy loading per route, prefetch, bundle analysis, Web Vitals budgets, and not over-splitting.</details>
+<details><summary>14. How do you test a micro-frontend architecture?</summary>Unit tests per MFE with Jest and RTL; mocked remotes in the shell; contract tests on props and events; E2E in an integrated environment; standalone dev mode.</details>
+<details><summary>15. How would you migrate a legacy monolith to MFEs?</summary>Strangler pattern. Put a shell in front of the monolith, move one route or domain at a time into a new MFE, and let the shell route between new MFEs and the legacy app until it's gone.</details>
+
+<!-- ============ 20 STORY ============ -->
+<h2 id="story">20. Your Inspera story (fill this in yourself)</h2>
+<div class="card warn">Your CV says: <i>"Led accessibility (A11Y) implementation across 3 React (TypeScript) micro-frontends spanning the full candidate journey."</i> Expect a deep dive. Only say what you really did.</div>
+<ul>
+<li>What were the 3 MFEs, and which part of the candidate journey did each own?</li>
+<li>How were they composed: Module Federation, single-spa, or separate apps linked by routes?</li>
+<li>How did you keep accessibility consistent across them: shared components, focus on route change, ARIA live regions, keyboard navigation, axe or screen-reader testing?</li>
+<li>One concrete problem you solved, and one thing you'd do differently.</li>
+<li>If it wasn't Module Federation, say so plainly. Then explain how you <i>would</i> do it, using this page and the demo.</li>
+</ul>
+
+<!-- ============ 21 DEMO ============ -->
+<h2 id="demo">21. The runnable demo: <code>Frontend_Prep/mfe-demo</code></h2>
+<pre><code>cd E:\jobApply\Frontend_Prep\mfe-demo
+npm run cart     <span class="c"># remote on http://localhost:3001 (also works alone)</span>
+npm run shell    <span class="c"># host on  http://localhost:3000 (loads the cart button from :3001)</span></code></pre>
+<table>
+<tr><th>File</th><th>What it shows</th></tr>
+<tr><td><code>cart/webpack.config.js</code></td><td><code>name</code>, <code>filename: remoteEntry.js</code>, <code>exposes</code>, singletons</td></tr>
+<tr><td><code>shell/webpack.config.js</code></td><td><code>remotes: { cart: 'cart@http://localhost:3001/remoteEntry.js' }</code></td></tr>
+<tr><td><code>*/src/index.js</code></td><td>The <code>import('./bootstrap')</code> async boundary</td></tr>
+<tr><td><code>cart/src/CartButton.jsx</code></td><td>Communication through a <code>CustomEvent</code>; no import of the shell</td></tr>
+<tr><td><code>shell/src/bootstrap.jsx</code></td><td><code>React.lazy</code> + <code>Suspense</code> + an ErrorBoundary around the remote</td></tr>
+</table>
+<h3>Experiments (break it on purpose)</h3>
+<ol>
+<li>Stop the cart server and reload the shell. You'll see "Cart is unavailable right now." (section 13).</li>
+<li>In DevTools → Network, watch <code>remoteEntry.js</code> and the cart chunk load from :3001 (section 5).</li>
+<li>Change <code>index.js</code> to a static <code>import './bootstrap'</code> and read the eager-consumption error (section 4).</li>
+<li>Delete the <code>shared</code> block from the <b>cart</b> config only. The cart then bundles its own React, its hooks run against a second copy, and you'll get "Invalid hook call", caught by the fallback (section 6).</li>
+</ol>
+</main>
+</body>
+</html>

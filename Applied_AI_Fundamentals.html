@@ -51,6 +51,7 @@
   <a href="#safety">9. Safety &amp; failure modes</a>
   <a href="#prod">10. Production checklist</a>
   <a href="#fe">11. Frontend side: streaming UI</a>
+  <a href="#chatdesign">11b. Design: chatbot token streaming ★</a>
   <b>Day 1</b>
   <a href="#day1">12. New-joiner questions to ask</a>
   <a href="#qa">13. 🎤 Interview answers</a>
@@ -344,6 +345,184 @@ const stop = () => ctrl.current?.abort();</code></pre>
 <li>Accessibility: announce new content with an <code>aria-live="polite"</code> region, but not on every token (batch updates).</li>
 <li>Throttle re-renders when tokens come very fast (append into a ref, flush with requestAnimationFrame).</li>
 </ul>
+
+<!-- 11b -->
+<h2 id="chatdesign">11b. Design: how a ChatGPT-style chatbot streams tokens</h2>
+<p>ChatGPT-style apps, and the LLM APIs themselves (OpenAI, Anthropic), stream with <b>Server-Sent Events (SSE)</b>: one long HTTP response where the server writes small <code>event:</code>/<code>data:</code> blocks as tokens are produced. The minimum design is three parts: <b>React UI → thin backend (BFF) → LLM API</b>.</p>
+<figure>
+<svg viewBox="0 0 900 330">
+  <g font-size="14" font-weight="700">
+    <rect x="30" y="10" width="140" height="36" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="60" y="33">React UI</text>
+    <rect x="370" y="10" width="160" height="36" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="390" y="33">Backend (BFF)</text>
+    <rect x="720" y="10" width="150" height="36" rx="8" fill="#f5f3ff" stroke="#7c3aed"/><text x="755" y="33">LLM API</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-dasharray="4 4"><line x1="100" y1="46" x2="100" y2="320"/><line x1="450" y1="46" x2="450" y2="320"/><line x1="795" y1="46" x2="795" y2="320"/></g>
+  <g font-size="12.5">
+    <line x1="100" y1="75" x2="450" y2="75" stroke="#2563eb" stroke-width="2" class="flow"/><text x="115" y="68">1. POST /api/chat {messages}  (cookie auth)</text>
+    <line x1="450" y1="105" x2="795" y2="105" stroke="#16a34a" stroke-width="2" class="flow"/><text x="465" y="98">2. stream request + API key (server only)</text>
+    <g class="tok"><line x1="795" y1="140" x2="450" y2="140" stroke="#7c3aed" stroke-width="2"/><text x="520" y="133">3. token "Hel"</text>
+    <line x1="450" y1="150" x2="100" y2="150" stroke="#16a34a" stroke-width="2"/><text x="140" y="145">4. event: token  data: {"t":"Hel"}</text></g>
+    <g class="tok t2"><line x1="795" y1="185" x2="450" y2="185" stroke="#7c3aed" stroke-width="2"/><text x="520" y="178">token "lo"</text>
+    <line x1="450" y1="195" x2="100" y2="195" stroke="#16a34a" stroke-width="2"/><text x="140" y="190">event: token  data: {"t":"lo"}</text></g>
+    <g class="tok t3"><line x1="795" y1="230" x2="450" y2="230" stroke="#7c3aed" stroke-width="2"/><text x="520" y="223">… more tokens …</text>
+    <line x1="450" y1="240" x2="100" y2="240" stroke="#16a34a" stroke-width="2"/><text x="140" y="235">append to last message, repaint per frame</text></g>
+    <g class="tok t4"><line x1="795" y1="275" x2="450" y2="275" stroke="#7c3aed" stroke-width="2"/><text x="520" y="268">final: stop_reason, usage</text>
+    <line x1="450" y1="285" x2="100" y2="285" stroke="#16a34a" stroke-width="2"/><text x="140" y="280">5. event: done → save chat, log tokens/cost</text></g>
+    <text x="115" y="315" fill="#dc2626">Stop button → AbortController closes the request → BFF sees "close" → aborts the LLM stream (stop paying)</text>
+  </g>
+</svg>
+<figcaption>One HTTP request, many small events back. Watch the tokens arrive.</figcaption>
+</figure>
+
+<h3>Why SSE (and why <code>fetch</code>, not <code>EventSource</code>)</h3>
+<table>
+<tr><th>Option</th><th>Fit for chat streaming</th></tr>
+<tr><td><b>SSE over fetch</b> ✅</td><td>Server → client only, which is all we need. Plain HTTP, so it works through proxies, auth cookies and the gateway. <code>fetch</code> lets us use POST with a JSON body and an AbortController.</td></tr>
+<tr><td><code>EventSource</code></td><td>Built-in SSE client, but <b>GET only and no custom headers/body</b>, so you can't send the conversation. Fine for notifications, not for chat.</td></tr>
+<tr><td>WebSocket</td><td>Two-way. Worth it for voice, collaborative chat or server-initiated messages; otherwise more infrastructure (sticky connections, separate auth) for no gain.</td></tr>
+<tr><td>Long polling</td><td>Fallback only; adds latency between chunks.</td></tr>
+</table>
+
+<h3>Minimum backend (Node + Express, Anthropic SDK)</h3>
+<pre><code><span class="c">// server.js  —  npm i express @anthropic-ai/sdk ; the key comes from the ANTHROPIC_API_KEY env var</span>
+import express from 'express';
+import Anthropic from '@anthropic-ai/sdk';
+
+const app = express();
+app.use(express.json({ limit: '200kb' }));
+const client = new Anthropic();
+
+app.post('/api/chat', async (req, res) =&gt; {
+  const { messages } = req.body;                       <span class="c">// [{ role: 'user'|'assistant', content }]</span>
+  if (!Array.isArray(messages) || messages.length === 0) return res.status(400).end();
+  <span class="c">// real app: check the session, rate-limit per user, trim old history</span>
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'X-Accel-Buffering': 'no',                         <span class="c">// stop nginx buffering the stream</span>
+  });
+  const send = (event, data) =&gt; res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+
+  const stream = client.messages.stream({
+    model: process.env.MODEL,                          <span class="c">// pinned model id, chosen per section 3</span>
+    max_tokens: 1024,
+    system: 'You are a helpful support assistant. Be concise.',
+    messages,
+  });
+  res.on('close', () =&gt; { if (!res.writableEnded) stream.abort(); });   <span class="c">// user pressed Stop / left</span>
+  stream.on('text', (t) =&gt; send('token', { t }));
+
+  try {
+    const final = await stream.finalMessage();
+    send('done', { stop: final.stop_reason, usage: final.usage });   <span class="c">// also: save chat, log tokens/cost</span>
+  } catch {
+    if (!res.writableEnded) send('error', { message: 'Generation failed, please retry' });
+  }
+  res.end();
+});
+
+app.listen(3000);</code></pre>
+<p>That's the whole server: validate, open an SSE response, forward each text delta as an event, send a final <code>done</code> with the stop reason and token usage, and abort upstream if the client disconnects.</p>
+
+<h3>Frontend: parse SSE from fetch (tested)</h3>
+<pre><code><span class="c">// Network chunks don't line up with events: one read can hold half an event or three.
+// So buffer, and only parse complete events (they end with a blank line).</span>
+export async function* sseEvents(res) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += value;
+    let i;
+    while ((i = buf.indexOf('\n\n')) !== -1) {
+      const raw = buf.slice(0, i);
+      buf = buf.slice(i + 2);
+      let event = 'message', data = '';
+      for (const line of raw.split('\n')) {
+        if (line.startsWith('event:')) event = line.slice(6).trim();
+        else if (line.startsWith('data:')) data += line.slice(5).trim();
+      }
+      yield { event, data: JSON.parse(data) };
+    }
+  }
+}</code></pre>
+
+<h3>Frontend: <code>useChat</code> hook</h3>
+<pre><code>export function useChat() {
+  const [messages, setMessages] = useState([]);       <span class="c">// [{ role, content }]</span>
+  const [status, setStatus] = useState('idle');       <span class="c">// idle | streaming | error</span>
+  const ctrl = useRef(null);
+  const pending = useRef('');                         <span class="c">// tokens not yet rendered</span>
+  const raf = useRef(0);
+
+  <span class="c">// 50+ tokens/sec → one state update per animation frame, not per token</span>
+  const flush = () =&gt; {
+    raf.current = 0;
+    const t = pending.current;
+    pending.current = '';
+    if (!t) return;
+    setMessages((m) =&gt; {
+      const last = m[m.length - 1];
+      return [...m.slice(0, -1), { ...last, content: last.content + t }];
+    });
+  };
+
+  async function send(text) {
+    const history = [...messages, { role: 'user', content: text }];
+    setMessages([...history, { role: 'assistant', content: '' }]);   <span class="c">// empty bubble to fill</span>
+    setStatus('streaming');
+    ctrl.current = new AbortController();
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+        signal: ctrl.current.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      for await (const { event, data } of sseEvents(res)) {
+        if (event === 'token') {
+          pending.current += data.t;
+          raf.current ||= requestAnimationFrame(flush);
+        } else if (event === 'error') throw new Error(data.message);
+      }
+      setStatus('idle');
+    } catch (e) {
+      setStatus(e.name === 'AbortError' ? 'idle' : 'error');   <span class="c">// Stop keeps the partial answer</span>
+    } finally {
+      cancelAnimationFrame(raf.current);
+      flush();                                                  <span class="c">// render the last few tokens</span>
+    }
+  }
+
+  return { messages, status, send, stop: () =&gt; ctrl.current?.abort() };
+}</code></pre>
+<pre><code><span class="c">// Chat.jsx (shape only)</span>
+const { messages, status, send, stop } = useChat();
+&lt;ol aria-live="polite"&gt;{messages.map((m, i) =&gt; &lt;Message key={i} {...m} /&gt;)}&lt;/ol&gt;   <span class="c">// sanitized markdown inside</span>
+{status === 'streaming'
+  ? &lt;button onClick={stop}&gt;Stop&lt;/button&gt;
+  : &lt;Composer onSend={send} /&gt;}
+{status === 'error' &amp;&amp; &lt;button onClick={retryLast}&gt;Retry&lt;/button&gt;}</code></pre>
+
+<h3>Details that separate a senior answer</h3>
+<table>
+<tr><th>Concern</th><th>What to do</th></tr>
+<tr><td>Proxy buffering</td><td>nginx/CDNs may buffer and deliver everything at the end. Send <code>X-Accel-Buffering: no</code> or set <code>proxy_buffering off</code>; turn off compression on that route if it buffers.</td></tr>
+<tr><td>Timeouts</td><td>Long answers can exceed gateway idle timeouts (often 60 s). Raise them for this route, or send a <code>: ping</code> comment line every ~15 s.</td></tr>
+<tr><td>Render performance</td><td>Batch tokens per frame (above). Memoise old messages so only the last bubble re-renders. For very long chats, virtualise the list.</td></tr>
+<tr><td>Half-finished markdown</td><td>Mid-stream text can have an unclosed <code>```</code> fence or <code>**</code>. Use a markdown renderer that tolerates this, or close open fences before rendering. Always sanitize.</td></tr>
+<tr><td>Auto-scroll</td><td>Scroll to bottom only if the user is already near the bottom; don't yank them back while they read older messages.</td></tr>
+<tr><td>Stop / cost</td><td>Abort on the client <i>and</i> propagate to the LLM call on the server, otherwise you keep paying for tokens nobody sees.</td></tr>
+<tr><td>Persistence</td><td>Save the conversation on the server after <code>done</code> (with stop reason and usage). Load history from there, not only from React state.</td></tr>
+<tr><td>Reconnect / refresh mid-answer</td><td>Basic: the partial answer is lost, user retries. Advanced (ChatGPT-like): the server keeps generating into a store keyed by message id, and the client can re-attach and resume from the last event id.</td></tr>
+<tr><td>Accessibility</td><td><code>aria-live="polite"</code> on the list, announce when an answer completes rather than every token, Stop button reachable by keyboard.</td></tr>
+<tr><td>Security</td><td>The API key stays in the BFF. Rate-limit per user, cap message size and history length, and never render model output as raw HTML.</td></tr>
+</table>
+
+<div class="qa"><div class="q">Design the frontend of a ChatGPT-style chat. How do tokens stream?</div><div class="say">The browser POSTs the conversation to our backend with fetch, and the backend calls the LLM with streaming on and re-emits each text delta as a Server-Sent Event on one long HTTP response. I use fetch instead of EventSource because I need POST, a body and an AbortController. On the client I read the body stream, buffer until a full event arrives, and append tokens to the last assistant message, batching state updates once per animation frame so 50 tokens a second doesn't cause 50 renders. A final done event carries the stop reason and token usage; the server saves the conversation and logs cost. Stop aborts the fetch, the server sees the connection close and aborts the LLM call so we stop paying. Around that: turn off proxy buffering, raise idle timeouts, sanitize markdown that may be half-finished, smart auto-scroll, an aria-live region, and the API key never leaves the server.</div></div>
 
 <!-- 12 -->
 <h2 id="day1">12. New-joiner questions to ask in week 1</h2>

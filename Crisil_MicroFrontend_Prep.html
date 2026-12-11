@@ -58,6 +58,12 @@
   .pulse{animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.35}}
   .plan td:first-child{white-space:nowrap;font-weight:600}
+  .ex{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;min-width:0} .ex pre{margin:0} .ex p{margin:6px 2px 2px;font-size:14.5px} .ex>b{display:block;margin:2px 2px 6px}
+  .grid2>*{min-width:0}
+  .qa{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .qa .q{font-weight:700;padding:8px 14px;background:#f1f5f9}
+  .say{padding:10px 14px 10px 16px;border-left:4px solid var(--idp);background:var(--idp-bg)}
+  .say::before{content:"🎤 Say: ";font-weight:700;color:var(--idp)}
   @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.steps,.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -69,6 +75,7 @@
   <a href="#split">2. How to split</a>
   <a href="#integrate">3. Integration options</a>
   <a href="#mf">4. Module Federation config</a>
+  <a href="#webpack">4b. Webpack core (interview) ★</a>
   <a href="#runtime">5. MF at run time (animated)</a>
   <a href="#shared">6. Shared deps &amp; versions</a>
   <a href="#dynamic">7. Dynamic remotes &amp; deploys</a>
@@ -231,6 +238,164 @@ Colours: <span class="pill p-shell">shell / host</span> <span class="pill p-remo
 <pre><code><span class="c">// index.js: the ONLY line in the entry file</span>
 <span class="k">import</span>(<span class="s">'./bootstrap'</span>);   <span class="c">// the real app (createRoot, App) lives in bootstrap.jsx</span></code></pre>
 <div class="card warn">Why: shared libraries have to be negotiated <b>asynchronously</b> before any code uses React. Without this dynamic import you get <code>Shared module is not available for eager consumption</code>. The alternative fix, <code>eager: true</code>, bundles React into the entry chunk and bloats it.</div>
+
+<!-- ============ 4b WEBPACK ============ -->
+<h2 id="webpack">4b. Webpack core: what interviewers ask</h2>
+<p>Module Federation is a Webpack plugin, so the interviewer can easily go one level deeper: <i>"How does Webpack actually work? How did you make the bundle smaller?"</i> This section covers the usual questions. Each part ends with what to say.</p>
+<figure><svg viewBox="0 0 960 300" role="img" aria-label="Webpack build pipeline: entry, dependency graph, loaders, chunks, output, with plugins hooking into every stage"><defs><marker id="wpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs><g font-size="13" text-anchor="middle"><rect x="20" y="40" width="165" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="102" y="68" font-weight="700">1. Entry</text><text x="102" y="96" font-size="12">src/index.tsx</text><text x="102" y="118" font-size="11" fill="#6b7280">where the graph starts</text><rect x="17" y="37" width="171" height="116" rx="12" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.00;0.03;0.13;0.16;1" dur="7s" repeatCount="indefinite"/></rect><path d="M102,152 V198" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="210" y="40" width="165" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="292" y="68" font-weight="700">2. Resolve + graph</text><text x="292" y="96" font-size="12">follow every import</text><text x="292" y="118" font-size="11" fill="#6b7280">resolve.alias / extensions</text><rect x="207" y="37" width="171" height="116" rx="12" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.12;0.15;0.25;0.28;1" dur="7s" repeatCount="indefinite"/></rect><path d="M292,152 V198" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="400" y="40" width="165" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="482" y="68" font-weight="700">3. Loaders</text><text x="482" y="96" font-size="12">.tsx → babel-loader</text><text x="482" y="118" font-size="11" fill="#6b7280">.scss → sass → css → style</text><rect x="397" y="37" width="171" height="116" rx="12" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.32;0.35;0.45;0.48;1" dur="7s" repeatCount="indefinite"/></rect><path d="M482,152 V198" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="590" y="40" width="165" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="672" y="68" font-weight="700">4. Chunks</text><text x="672" y="96" font-size="12">main · vendors · lazy</text><text x="672" y="118" font-size="11" fill="#6b7280">splitChunks, import()</text><rect x="587" y="37" width="171" height="116" rx="12" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.52;0.55;0.65;0.68;1" dur="7s" repeatCount="indefinite"/></rect><path d="M672,152 V198" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="780" y="40" width="165" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="862" y="68" font-weight="700">5. Output</text><text x="862" y="96" font-size="12">dist/main.[contenthash].js</text><text x="862" y="118" font-size="11" fill="#6b7280">minified by Terser</text><rect x="777" y="37" width="171" height="116" rx="12" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.72;0.75;0.85;0.88;1" dur="7s" repeatCount="indefinite"/></rect><path d="M862,152 V198" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/></g><g stroke="#64748b" stroke-width="2" marker-end="url(#wpa)"><path d="M185,95 H208"/><path d="M375,95 H398"/><path d="M565,95 H588"/><path d="M755,95 H778"/></g><rect x="20" y="200" width="925" height="44" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="482" y="227" text-anchor="middle" font-size="13"><tspan font-weight="700">Plugins</tspan> tap hooks at every stage: HtmlWebpackPlugin · MiniCssExtractPlugin · DefinePlugin · ModuleFederationPlugin · Terser</text><circle r="9" fill="#f59e0b"><animateMotion dur="7s" repeatCount="indefinite" path="M102,20 H862" keyPoints="0;1;1" keyTimes="0;.8;1"/></circle><text x="482" y="280" text-anchor="middle" font-size="13" fill="#6b7280">Everything (JS, TS, CSS, images, fonts) becomes a module in one graph. Loaders transform single files; plugins work on the whole build.</text></svg><figcaption>Watch the dot: the highlighted stage is what Webpack is doing at that moment.</figcaption></figure>
+<div class="card key"><b>🎤 One-line definition:</b> "Webpack is a module bundler. It starts from an entry file and follows every import to build a dependency graph. Each file goes through <b>loaders</b>, so TypeScript, JSX, CSS and images all become modules. The modules are grouped into <b>chunks</b> and written to <code>dist</code> as optimized bundles. <b>Plugins</b> hook into every step for everything else: the HTML file, CSS extraction, minification, environment variables, and Module Federation."</div>
+<h3>The core concepts</h3>
+<table><tr><th>Concept</th><th>What it is (one line)</th><th>Example</th></tr>
+<tr><td><b>entry</b></td><td>The file(s) where the dependency graph starts.</td><td><code>entry: &#x27;./src/index.tsx&#x27;</code></td></tr>
+<tr><td><b>output</b></td><td>Where bundles go and how they're named.</td><td><code>filename: &#x27;[name].[contenthash].js&#x27;</code></td></tr>
+<tr><td><b>loaders</b></td><td>Transform <b>one file</b> into JS Webpack understands. They chain and run right to left.</td><td><code>use: [&#x27;style-loader&#x27;, &#x27;css-loader&#x27;, &#x27;sass-loader&#x27;]</code></td></tr>
+<tr><td><b>plugins</b></td><td>Hook into the <b>whole build</b>: create files, change assets, inject variables.</td><td><code>new HtmlWebpackPlugin(), new ModuleFederationPlugin()</code></td></tr>
+<tr><td><b>mode</b></td><td>'development' or 'production': switches on a set of defaults (minify, tree shaking…).</td><td><code>mode: &#x27;production&#x27;</code></td></tr>
+<tr><td><b>resolve</b></td><td>How import paths are found: extensions, aliases.</td><td><code>alias: { &#x27;@&#x27;: path.resolve(&#x27;src&#x27;) }</code></td></tr>
+<tr><td><b>optimization</b></td><td>Chunk splitting, minimizers, runtime chunk, module ids.</td><td><code>splitChunks: { chunks: &#x27;all&#x27; }</code></td></tr>
+<tr><td><b>devtool</b></td><td>Which kind of source map to produce.</td><td><code>devtool: &#x27;source-map&#x27;</code></td></tr>
+<tr><td><b>devServer</b></td><td>Local server with HMR, history fallback and an API proxy.</td><td><code>devServer: { hot: true }</code></td></tr>
+</table>
+<h3>A production config you can explain line by line</h3>
+<div class="ex"><b>webpack.config.js: React + TypeScript, dev and prod in one file</b><pre><code>const path = require('path');
+const webpack = require('webpack');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+
+module.exports = (env, argv) =&gt; {
+  const isProd = argv.mode === 'production';
+  return {
+    entry: './src/index.tsx',                          <span class="c">// where the graph starts</span>
+    output: {
+      path: path.resolve(__dirname, 'dist'),
+      filename: isProd ? '[name].[contenthash].js' : '[name].js', <span class="c">// hash changes only when content does</span>
+      publicPath: '/',                                 <span class="c">// 'auto' for Module Federation remotes</span>
+      clean: true,                                     <span class="c">// empty dist before each build</span>
+    },
+    resolve: {
+      extensions: ['.tsx', '.ts', '.js'],              <span class="c">// import './Button' without the extension</span>
+      alias: { '@': path.resolve(__dirname, 'src') },  <span class="c">// import '@/utils/format'</span>
+    },
+    module: {
+      rules: [
+        { test: /\.[jt]sx?$/, exclude: /node_modules/, use: 'babel-loader' }, <span class="c">// TS + JSX → JS</span>
+        {
+          test: /\.s?css$/,
+          use: [                                       <span class="c">// loaders run from the LAST to the FIRST</span>
+            isProd ? MiniCssExtractPlugin.loader : 'style-loader', <span class="c">// 3. a real .css file / a &lt;style&gt; tag</span>
+            'css-loader',                              <span class="c">// 2. resolve @import and url()</span>
+            'sass-loader',                             <span class="c">// 1. SCSS → CSS</span>
+          ],
+        },
+        { test: /\.(png|jpe?g|svg|woff2?)$/, type: 'asset' }, <span class="c">// under 8 KB inlined, otherwise a file</span>
+      ],
+    },
+    plugins: [
+      new HtmlWebpackPlugin({ template: './public/index.html' }), <span class="c">// adds the hashed &lt;script&gt; tags</span>
+      isProd &amp;&amp; new MiniCssExtractPlugin({ filename: '[name].[contenthash].css' }),
+      new webpack.DefinePlugin({ __APP_VERSION__: JSON.stringify(process.env.npm_package_version) }),
+      env.analyze &amp;&amp; new BundleAnalyzerPlugin(),        <span class="c">// npx webpack --mode production --env analyze</span>
+    ].filter(Boolean),
+    optimization: {
+      splitChunks: { chunks: 'all' },                   <span class="c">// node_modules → a separate vendors chunk</span>
+      runtimeChunk: 'single',                           <span class="c">// webpack's loader code in its own small file</span>
+      minimizer: ['...', new CssMinimizerPlugin()],     <span class="c">// '...' keeps the default Terser for JS</span>
+    },
+    devtool: isProd ? 'hidden-source-map' : 'eval-cheap-module-source-map',
+    devServer: {
+      hot: true,                                        <span class="c">// HMR</span>
+      historyApiFallback: true,                         <span class="c">// React Router: serve index.html for /accounts/42</span>
+      proxy: [{ context: ['/api'], target: 'http://localhost:8080' }], <span class="c">// no CORS problems in dev</span>
+    },
+    cache: { type: 'filesystem' },                      <span class="c">// much faster rebuilds</span>
+  };
+};</code></pre><p><b>Say:</b> "I keep one config that switches on <code>argv.mode</code>. In dev I want speed: style-loader, cheap source maps, HMR. In prod I want small, cacheable files: extracted and minified CSS, content hashes, vendor splitting and hidden source maps."</p></div>
+<h3>Loaders vs plugins (plus writing your own)</h3>
+<div class="grid2">
+<div class="ex"><b>A custom loader: just a function, source in → source out</b><pre><code><span class="c">// loaders/banner-loader.js</span>
+module.exports = function (source) {
+  const { text } = this.getOptions();          <span class="c">// the options from webpack.config</span>
+  return `/* ${text} */\n` + source;
+};
+
+<span class="c">// webpack.config.js</span>
+{ test: /\.js$/, use: { loader: path.resolve('loaders/banner-loader.js'), options: { text: 'v1.4.2' } } }</code></pre><p>A loader sees <b>one file at a time</b>. Real examples: babel-loader (TS/JSX → JS), sass-loader, svgr (SVG → React component).</p></div>
+<div class="ex"><b>A custom plugin: a class with apply(compiler) (tested on your demo)</b><pre><code>class BuildSizePlugin {
+  apply(compiler) {
+    compiler.hooks.done.tap('BuildSizePlugin', (stats) =&gt; {
+      const { assets } = stats.toJson({ assets: true });
+      assets.forEach((a) =&gt; console.log(a.name, (a.size / 1024).toFixed(1) + ' KB'));
+    });
+  }
+}
+<span class="c">// plugins: [new BuildSizePlugin()]</span>
+<span class="c">// output on mfe-demo/shell:  601.4cca….js 202.1 KB   runtime.de64….js 7.9 KB   main.29e5….js 0.2 KB</span></code></pre><p>A plugin sees <b>the whole build</b> through hooks (<code>compile</code>, <code>emit</code>, <code>done</code>, <code>processAssets</code>…). It could fail CI when a bundle goes over budget, or write a manifest file.</p></div>
+</div>
+<h3>Code splitting: send less JavaScript up front</h3>
+<figure><svg viewBox="0 0 960 300" role="img" aria-label="First visit downloads runtime, vendors and main; a route click downloads a lazy chunk; after a deploy only main has a new hash and vendors stays cached"><rect x="20" y="40" width="320" height="200" rx="12" fill="#f8fafc" stroke="#475569"/><text x="180" y="32" text-anchor="middle" font-weight="700">CDN: dist/</text><rect x="620" y="40" width="320" height="200" rx="12" fill="#f8fafc" stroke="#475569"/><text x="780" y="32" text-anchor="middle" font-weight="700">Browser cache</text><text x="34" y="70" font-family="Consolas" font-size="13">runtime.de64….js</text><text x="34" y="86" font-size="11" fill="#6b7280">8 KB: webpack&#x27;s chunk loader</text><circle r="8" fill="#2563eb" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" path="M340,66 H620" keyPoints="0;0;1;1" keyTimes="0;0.020;0.120;1"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.020;0.021;0.120;0.121;1" dur="12s" repeatCount="indefinite"/></circle><text x="634" y="70" font-family="Consolas" font-size="13" opacity="0">✓ runtime.de64….js<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.120;0.121;1" dur="12s" repeatCount="indefinite"/></text><text x="34" y="115" font-family="Consolas" font-size="13">vendors.601….js</text><text x="34" y="131" font-size="11" fill="#6b7280">202 KB: react + react-dom</text><circle r="8" fill="#16a34a" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" path="M340,111 H620" keyPoints="0;0;1;1" keyTimes="0;0.050;0.180;1"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.050;0.051;0.180;0.181;1" dur="12s" repeatCount="indefinite"/></circle><text x="634" y="115" font-family="Consolas" font-size="13" opacity="0">✓ vendors.601….js<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.180;0.181;1" dur="12s" repeatCount="indefinite"/></text><text x="34" y="160" font-family="Consolas" font-size="13">main.29e5….js</text><text x="34" y="176" font-size="11" fill="#6b7280">your app code</text><circle r="8" fill="#2563eb" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" path="M340,156 H620" keyPoints="0;0;1;1" keyTimes="0;0.080;0.200;1"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.080;0.081;0.200;0.201;1" dur="12s" repeatCount="indefinite"/></circle><text x="634" y="160" font-family="Consolas" font-size="13" opacity="0">✓ main.29e5….js<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.200;0.201;0.600;0.601;1" dur="12s" repeatCount="indefinite"/></text><text x="34" y="205" font-family="Consolas" font-size="13">transfers.a1b2….js</text><text x="34" y="221" font-size="11" fill="#6b7280">lazy route chunk</text><circle r="8" fill="#ea580c" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" path="M340,201 H620" keyPoints="0;0;1;1" keyTimes="0;0.420;0.520;1"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.420;0.421;0.520;0.521;1" dur="12s" repeatCount="indefinite"/></circle><text x="634" y="205" font-family="Consolas" font-size="13" opacity="0">✓ transfers.a1b2….js<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.520;0.521;1" dur="12s" repeatCount="indefinite"/></text><text x="34" y="176" font-family="Consolas" font-size="13" fill="#dc2626" font-weight="700" opacity="0">→ main.7f3a….js (v2)<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.620;0.621;1" dur="12s" repeatCount="indefinite"/></text><circle r="8" fill="#dc2626" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" path="M340,156 H620" keyPoints="0;0;1;1" keyTimes="0;.66;.76;1"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.660;0.661;0.760;0.761;1" dur="12s" repeatCount="indefinite"/></circle><text x="634" y="160" font-family="Consolas" font-size="13" fill="#dc2626" opacity="0">✓ main.7f3a….js (new)<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.760;0.761;1" dur="12s" repeatCount="indefinite"/></text><rect x="626" y="98" width="308" height="26" rx="6" fill="none" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.780;0.781;1" dur="12s" repeatCount="indefinite"/></rect><text x="780" y="140" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="700" opacity="0">same hash → not downloaded again<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.780;0.781;1" dur="12s" repeatCount="indefinite"/></text><text x="480" y="275" text-anchor="middle" font-size="15" font-weight="700" opacity="0">1. First visit: download runtime + vendors + main<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.000;0.001;0.400;0.401;1" dur="12s" repeatCount="indefinite"/></text><text x="480" y="275" text-anchor="middle" font-size="15" font-weight="700" opacity="0">2. User opens Transfers: only now fetch its chunk<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.400;0.401;0.600;0.601;1" dur="12s" repeatCount="indefinite"/></text><text x="480" y="275" text-anchor="middle" font-size="15" font-weight="700" opacity="0">3. Deploy v2: only main&#x27;s hash changed, so vendors (202 KB) stays cached<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.600;0.601;0.999;1.000;1" dur="12s" repeatCount="indefinite"/></text></svg><figcaption>Code splitting and <code>[contenthash]</code> working together. File names and sizes are from a production build of your own mfe-demo shell.</figcaption></figure>
+<div class="grid2">
+<div class="ex"><b>Route-level splitting with React.lazy</b><pre><code>const Transfers = lazy(() =&gt; import(/* webpackChunkName: "transfers" */ './pages/Transfers'));
+const Statements = lazy(() =&gt; import(/* webpackChunkName: "statements" */ './pages/Statements'));
+
+&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
+  &lt;Routes&gt;
+    &lt;Route path="/transfers" element={&lt;Transfers /&gt;} /&gt;
+    &lt;Route path="/statements" element={&lt;Statements /&gt;} /&gt;
+  &lt;/Routes&gt;
+&lt;/Suspense&gt;</code></pre><p>Each <code>import()</code> becomes its own chunk, downloaded only when that route is first opened.</p></div>
+<div class="ex"><b>Load on interaction, prefetch when idle</b><pre><code><span class="c">// the 300 KB chart library loads only when the user clicks "Show chart"</span>
+async function showChart() {
+  const { renderChart } = await import(/* webpackPrefetch: true */ './charts/heavyChart');
+  renderChart(data);
+}
+<span class="c">// webpackPrefetch adds &lt;link rel="prefetch"&gt;: the browser fetches it when idle,</span>
+<span class="c">// so the click is instant without slowing down the first load</span></code></pre><p>The three ways to split: several <b>entry points</b>, <b>splitChunks</b> (automatic vendor/shared chunks) and <b>dynamic <code>import()</code></b> (on demand).</p></div>
+</div>
+<h3>Tree shaking</h3>
+<div class="grid2">
+<div class="ex"><b>What gets removed</b><pre><code><span class="c">// utils.js</span>
+export const formatINR = (n) =&gt; new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n);
+export const exportPdf = () =&gt; { /* 200 KB of code */ };
+
+<span class="c">// app.js</span>
+import { formatINR } from './utils';   <span class="c">// only formatINR ends up in the bundle</span></code></pre><p>In production Webpack marks unused exports, and Terser deletes the dead code.</p></div>
+<div class="card"><b>Why tree shaking silently fails (the checklist):</b><ul style="margin:6px 0 0;padding-left:20px"><li><b>CommonJS</b>: <code>require()</code> can’t be analysed statically. Use ES modules, and don’t let Babel turn them into CommonJS (<code>modules: false</code>).</li><li><b>Side effects</b>: without <code>"sideEffects": false</code> in package.json (or <code>["*.css"]</code>), Webpack must keep any file that <i>might</i> do something just by being imported.</li><li><b>Whole-library imports</b>: <code>import _ from 'lodash'</code> pulls in everything. Use <code>lodash-es</code> or <code>import debounce from 'lodash/debounce'</code>.</li><li><b>Dev mode</b>: tree shaking only fully happens with <code>mode: 'production'</code>.</li></ul></div>
+</div>
+<h3>Caching: hashes and headers</h3>
+<table><tr><th>File</th><th>Cache-Control</th><th>Why</th></tr><tr><td><code>main.29e5….js</code>, <code>vendors.601….js</code></td><td><code>max-age=31536000, immutable</code></td><td>The name has a content hash: new content means a new name, so it’s safe to cache for a year.</td></tr><tr><td><code>index.html</code></td><td><code>no-cache</code></td><td>It holds the current file names and must always be fresh.</td></tr><tr><td><code>remoteEntry.js</code> (MF)</td><td><code>no-cache</code> or a short max-age</td><td>Its name never changes, so a long cache would keep users on the old version of a remote. <b>This is the MF caching trap.</b></td></tr></table>
+<div class="card warn"><code>[hash]</code> = one hash for the whole build (any change renames every file). <code>[chunkhash]</code> = per chunk. <code>[contenthash]</code> = per output file's content, so the extracted CSS and the JS of one chunk change independently. <b>Use <code>[contenthash]</code></b>, plus <code>runtimeChunk: 'single'</code> and deterministic module ids, so unchanged files keep their names between deploys.</div>
+<h3>HMR, source maps, environments</h3>
+<div class="grid2">
+<div class="card"><b>HMR in 4 steps:</b> (1) webpack-dev-server watches files and rebuilds only the changed module; (2) it tells the browser over a <b>WebSocket</b>; (3) the HMR runtime downloads just the update (a small JSON manifest and a JS chunk); (4) it swaps the module in place. With <b>React Fast Refresh</b> components re-render <b>without losing state</b>. Live reload, by contrast, reloads the whole page and loses state.</div>
+<table><tr><th>devtool</th><th>Use</th></tr><tr><td><code>eval-cheap-module-source-map</code></td><td>Dev: fast rebuilds, line-accurate original code.</td></tr><tr><td><code>source-map</code></td><td>Prod: full separate <code>.map</code>, but public: anyone can read your source.</td></tr><tr><td><code>hidden-source-map</code></td><td><b>Prod for a bank</b>: maps are generated but not linked from the JS. Upload them to Sentry, so errors are readable while the source stays private.</td></tr></table>
+</div>
+<div class="card key"><b>Environments (dev / UAT / prod):</b> <code>DefinePlugin</code> replaces text <b>at build time</b>, so each environment would need its own build. A better approach for a bank: <b>build once, deploy the same artifact everywhere</b>, and load a <code>/config.json</code> at startup with the API URL and feature flags. And never put secrets in the bundle: everything in frontend JS is public.</div>
+<h3>Making it faster and smaller</h3>
+<div class="grid2">
+<div class="card"><b>Build speed</b><ul style="margin:6px 0 0;padding-left:20px"><li><code>cache: { type: 'filesystem' }</code>: the biggest win for rebuilds</li><li><code>swc-loader</code> or <code>esbuild-loader</code> instead of babel-loader (Rust/Go, many times faster)</li><li><code>exclude: /node_modules/</code> and a narrow <code>include</code> in rules</li><li>Dev: skip minification, use cheap source maps</li><li>Big estates: <b>Rspack</b>, a Rust rewrite that runs the same config and supports Module Federation</li></ul></div>
+<div class="card"><b>Bundle size</b><ul style="margin:6px 0 0;padding-left:20px"><li>Measure first: <code>webpack-bundle-analyzer</code> shows what’s inside each chunk</li><li>Route-level <code>React.lazy</code>, and heavy widgets on interaction</li><li>Swap heavy libraries: moment → date-fns/dayjs, lodash → lodash-es</li><li>Share React as an MF <code>singleton</code> so it’s downloaded once across all MFEs</li><li>Brotli/gzip at the CDN; a <code>performance.maxAssetSize</code> budget that fails CI</li></ul></div>
+</div>
+<h3>Webpack vs Vite vs Rspack</h3>
+<table><tr><th></th><th>Webpack 5</th><th>Vite</th><th>Rspack</th></tr><tr><td>Dev server</td><td>Bundles first, then serves (slow start on big apps)</td><td>Serves native ES modules on demand, so it starts almost instantly</td><td>Bundles like Webpack, but in Rust, so it’s fast</td></tr><tr><td>Prod build</td><td>Webpack itself</td><td>Rollup (moving to the Rust-based Rolldown)</td><td>Rspack itself</td></tr><tr><td>Config / plugins</td><td>Most mature ecosystem</td><td>Simpler config, Rollup-style plugins</td><td>Webpack-compatible config and most plugins</td></tr><tr><td>Module Federation</td><td>Built in</td><td>Through a plugin (<code>@module-federation/vite</code>)</td><td>Built in</td></tr></table>
+<div class="card good"><b>🎤 Say:</b> "For a new standalone app I’d pick Vite for the developer experience. For a large micro-frontend estate that’s already on Webpack Module Federation, I’d stay on Webpack, or move to Rspack for speed, because it keeps the same config and MF support and needs no rewrite."</div>
+<h3>🎤 Interview answers: what to say</h3>
+<div class="qa"><div class="q">Q: What is Webpack, and why do we need a bundler at all?</div><div class="say">Browsers would otherwise need hundreds of separate requests, can't run TypeScript or JSX, and don't understand importing CSS or images. Webpack starts from an entry, builds a dependency graph of everything the app imports, transforms each file with loaders, and outputs a few optimized, cacheable bundles. On top of that it gives code splitting, tree shaking, minification, HMR in development, and Module Federation for micro-frontends.</div></div>
+<div class="qa"><div class="q">Q: Loader vs plugin?</div><div class="say">A loader transforms <b>one file</b> as it's imported: babel-loader turns TSX into JS, sass-loader turns SCSS into CSS. It's just a function from source to source. A plugin hooks into the <b>whole build</b> lifecycle and can do anything with the output: HtmlWebpackPlugin generates index.html, MiniCssExtractPlugin writes CSS files, DefinePlugin injects constants, ModuleFederationPlugin creates remoteEntry.js. Loaders are configured under <code>module.rules</code>, plugins under <code>plugins</code>.</div></div>
+<div class="qa"><div class="q">Q: Why do loaders run right to left?</div><div class="say">They compose like functions: <code>style(css(sass(file)))</code>. sass-loader runs first and produces CSS, css-loader resolves imports and turns it into a JS module, and style-loader or the extract plugin puts it on the page. So the array is written in reverse order of execution.</div></div>
+<div class="qa"><div class="q">Q: How does code splitting work at runtime?</div><div class="say">Each dynamic <code>import()</code> becomes a separate chunk at build time. At runtime, the small Webpack runtime adds a <code>&lt;script&gt;</code> tag for that chunk; the chunk registers its modules in a global array, and the <code>import()</code> promise resolves with the module. With React.lazy and Suspense, a spinner shows meanwhile. <code>splitChunks</code> additionally pulls shared and vendor code into separate files, so it's cached and not duplicated.</div></div>
+<div class="qa"><div class="q">Q: What is tree shaking, and why might it not work?</div><div class="say">It removes exports that are never imported. It depends on ES modules, because <code>import</code>/<code>export</code> are static and can be analysed at build time. It breaks if Babel converts modules to CommonJS, if a package doesn't declare <code>sideEffects: false</code>, or if you import a whole library like <code>lodash</code> instead of single functions. And it only fully runs in production mode.</div></div>
+<div class="qa"><div class="q">Q: [hash] vs [chunkhash] vs [contenthash]?</div><div class="say"><code>[hash]</code> is one hash for the whole build, so any change renames every file and breaks caching. <code>[chunkhash]</code> is per chunk. <code>[contenthash]</code> is per output file's content, so a CSS change doesn't rename the JS. I use contenthash with <code>runtimeChunk: 'single'</code> and deterministic module ids, so a deploy only changes the files that actually changed, and users keep the 200 KB vendor file cached.</div></div>
+<div class="qa"><div class="q">Q: How would you reduce the bundle size of an app?</div><div class="say">Measure first with webpack-bundle-analyzer. Then, usually in this order: route-level code splitting with React.lazy; load heavy widgets like charts or PDF export on interaction; replace heavy libraries (moment to date-fns, lodash to lodash-es); make sure tree shaking works; share React as an MF singleton across micro-frontends; serve Brotli from the CDN. Then add a size budget in CI so it doesn't creep back.</div></div>
+<div class="qa"><div class="q">Q: What does mode: 'production' actually turn on?</div><div class="say">Minification with Terser, tree shaking (used-exports marking and the sideEffects check), scope hoisting (modules concatenated into fewer function wrappers), deterministic ids for stable caching, and <code>process.env.NODE_ENV = 'production'</code>, which makes React drop its development warnings and checks. That last one is why a dev build of React is so much bigger and slower.</div></div>
+<div class="qa"><div class="q">Q: What is HMR, and how does it work?</div><div class="say">Hot Module Replacement updates changed modules in the running app without a full reload. The dev server rebuilds only the changed module and notifies the browser over a WebSocket. The HMR runtime downloads the update and swaps the module in. With React Fast Refresh, components re-render and keep their state, so I don't lose a half-filled form every time I save.</div></div>
+<div class="qa"><div class="q">Q: Do you ship source maps to production?</div><div class="say">I generate them, but with <code>hidden-source-map</code>, so the JS doesn't reference them and the public can't download our original source. The maps are uploaded to Sentry during CI, so production stack traces still point to the real file and line. For a bank that's the right balance between debugging and not exposing code.</div></div>
+<div class="qa"><div class="q">Q: What is publicPath, and why does it matter for Module Federation?</div><div class="say">publicPath is the URL prefix the runtime uses to load chunks and assets. If it's wrong, the main bundle loads but lazy chunks 404. In MF it's critical: a remote's chunks must load from the <b>remote's</b> server, not the shell's. So remotes use <code>publicPath: 'auto'</code>, which works out the base URL from where <code>remoteEntry.js</code> was actually loaded.</div></div>
+<div class="qa"><div class="q">Q: How do you handle dev / UAT / prod configuration?</div><div class="say">I prefer build once, deploy everywhere. The same tested artifact moves through environments, and the app fetches a small <code>config.json</code> at startup with API URLs and feature flags. DefinePlugin is fine for true build-time constants like the app version. And no secrets in the frontend, ever: anything in the bundle is readable.</div></div>
+<div class="qa"><div class="q">Q: The build takes 4 minutes. What do you do?</div><div class="say">Profile first: <code>--profile</code> with the speed-measure plugin, or Rspack's tracing. Typical fixes: the filesystem cache; swc-loader or esbuild-loader instead of babel; excluding node_modules from loaders; cheap source maps and no minification in dev; and in CI, caching the Webpack cache directory between runs. If it's still slow on a big estate, Rspack is a mostly drop-in replacement that's often 5 to 10 times faster.</div></div>
+<div class="qa"><div class="q">Q: Webpack or Vite?</div><div class="say">Vite's dev server serves native ES modules on demand, so it starts almost instantly, and its config is simpler; for a new standalone app I'd choose it. Webpack is more mature and has Module Federation built in. For a large MFE estate already on Webpack I'd stay, or move to Rspack for speed with the same config and MF support. Vite can do federation through a plugin, but it's less battle-tested.</div></div>
+<div class="card key"><b>Try it on your demo (2 minutes):</b> in <code>mfe-demo</code>, run <code>npm run build</code> and open <code>shell/dist</code> (or wherever the config writes it). With <code>splitChunks: { chunks: 'all' }</code>, <code>runtimeChunk: 'single'</code> and <code>[contenthash]</code> added to the shell config, the build produced <code>main</code> 0.2 KB, <code>runtime</code> 7.9 KB and a 202 KB React/react-dom chunk. Being able to quote real numbers from your own build is convincing.</div>
 
 <!-- ============ 5 RUNTIME ============ -->
 <h2 id="runtime">5. What happens at run time (animated)</h2>
